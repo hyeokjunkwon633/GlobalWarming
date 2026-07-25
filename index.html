@@ -1819,7 +1819,16 @@ const fContent = document.getElementById('fContent');
 const typeHint = document.getElementById('typeHint');
 
 function initSubmitForm(enrollment){
-  fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  if(enrollment && enrollment.group){
+    // 참여 신청 시 등록(교사 승인)된 모둠으로 고정합니다(다른 모둠으로 제출하는 것을 방지).
+    fGroup.innerHTML = `<option value="${enrollment.group}">${enrollment.group}</option>`;
+    fGroup.value = enrollment.group;
+    fGroup.disabled = true;
+    fGroup.title = '참여 신청 시 등록된 모둠으로 고정되어 있습니다.';
+  }else{
+    fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+    fGroup.disabled = false;
+  }
   renderScenarioSelectOptions();
   updateTypeHint();
   loadDraft(enrollment);
@@ -1855,10 +1864,11 @@ function scheduleDraftSave(){
 function loadDraft(enrollment){
   const draft = lsGet(LS_KEYS.draft, null);
   if(draft){
-    fGroup.value = draft.group || (enrollment && enrollment.group) || SITE_DATA.groups[0];
     fType.value = draft.type || 'policy';
     fScenario.value = draft.scenarioId || '';
     fContent.value = draft.content || '';
+    // 모둠은 등록된 모둠이 있으면 항상 그 값으로 고정하고, 없을 때만 임시저장된 값을 씁니다.
+    fGroup.value = (enrollment && enrollment.group) || draft.group || SITE_DATA.groups[0];
   }else if(enrollment && enrollment.group){
     fGroup.value = enrollment.group;
   }
