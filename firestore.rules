@@ -2,13 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // 이미지 첨부 필드(imageUrl)는 선택 항목이며, 있는 경우에만 https URL·500자 이하로 검증합니다.
+    // (Firebase Storage 업로드 후 반환되는 다운로드 URL만 여기 들어갑니다 — §6 storage.rules 참고)
+    function validImageUrl(data){
+      return !('imageUrl' in data) || data.imageUrl == null
+             || (data.imageUrl is string && data.imageUrl.size() < 500 && data.imageUrl.matches('^https://.*$'));
+    }
+
     // 학생 공개 게시판 — 실명 없음. 읽기/쓰기 모두 로그인 없이 가능(필드 검증만)
     match /submissions_board/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasAll(['group','type','content','createdAt'])
                     && request.resource.data.content is string
                     && request.resource.data.content.size() > 0
-                    && request.resource.data.content.size() < 3000;
+                    && request.resource.data.content.size() < 3000
+                    && validImageUrl(request.resource.data);
       allow update, delete: if request.auth != null
                   && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
     }
@@ -18,7 +26,8 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasAll(['group','author','type','content','createdAt'])
                     && request.resource.data.author is string
                     && request.resource.data.author.size() > 0
-                    && request.resource.data.content.size() < 3000;
+                    && request.resource.data.content.size() < 3000
+                    && validImageUrl(request.resource.data);
       allow read: if request.auth != null
                   && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
       allow update, delete: if request.auth != null

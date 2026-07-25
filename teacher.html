@@ -422,7 +422,7 @@ function renderSubTable(){
         <td><b>${escapeHtml(s.group)}</b></td>
         <td>${escapeHtml(s.author)}</td>
         <td><span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span></td>
-        <td class="content-preview">${escapeHtml(s.content)}</td>
+        <td class="content-preview">${s.imageUrl ? '📷 ' : ''}${escapeHtml(s.content)}</td>
         <td>💬 ${count}</td>
         <td>${fmtDate(s.createdAt)}</td>
       </tr>
@@ -455,6 +455,7 @@ function openDetailModal(id){
     <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
     <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)} · ${escapeHtml(sub.author)}</h2>
     <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
+    ${sub.imageUrl ? `<img src="${escapeHtml(sub.imageUrl)}" alt="${escapeHtml(sub.group)} 제출 첨부 이미지" style="width:100%;border-radius:8px;margin-bottom:14px;display:block;">` : ''}
     <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
     ${snap ? `<div class="card" style="background:var(--blue-50);border-color:var(--blue-100);">
       <b>📎 첨부 시뮬레이션 결과${snap.name ? ' — ' + escapeHtml(snap.name) : ''}</b>

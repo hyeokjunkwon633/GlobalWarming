@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Firebase 콘솔 → Storage → 규칙 탭에 이 내용을 그대로 붙여넣고 게시하세요.
+// (firestore.rules와 별도의 파일입니다 — Storage 전용 보안 규칙입니다.)
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // 과제 제출 첨부 이미지: submissions/{제출문서id}/{파일명}
+    // - 읽기는 누구나 가능(갤러리·게시판에서 로그인 없이 이미지 표시)
+    // - 업로드(쓰기)는 로그인 없이 가능하되, 이미지 형식(image/*) + 5MB 이하만 허용
+    // - 수정/삭제는 교사 계정만 가능(오남용 시 정리 목적)
+    match /submissions/{submissionId}/{fileName} {
+      allow read: if true;
+      allow create: if request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+      allow update, delete: if request.auth != null
+                    && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+    }
+
+    // 그 외 모든 경로는 기본 차단
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

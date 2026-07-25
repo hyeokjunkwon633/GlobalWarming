@@ -220,6 +220,22 @@ hr.sep{border:none;border-top:1px solid var(--gray-200);margin:32px 0;}
 }
 .eval-accordion{display:none;}
 
+/* 실측 데이터 상관관계 활동 (탐구 안내 · 도입) */
+.obs-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:640px){ .obs-upload-grid{grid-template-columns:1fr;} }
+.obs-upload-slot{
+  display:flex;flex-direction:column;gap:6px;border:1px dashed var(--gray-200);border-radius:8px;
+  padding:12px;font-weight:700;font-size:13.5px;cursor:pointer;background:var(--blue-50);
+}
+.obs-upload-slot input[type="file"]{font-size:12.5px;}
+.obs-upload-name{font-weight:600;font-size:12.5px;color:var(--gray-500);}
+.obs-error{color:var(--warm);font-size:13.5px;margin-top:10px;font-weight:700;}
+.obs-result{margin-top:18px;}
+.obs-result-grid{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:start;}
+@media (max-width:640px){ .obs-result-grid{grid-template-columns:1fr;} }
+.obs-stat-box{border:1px solid var(--gray-200);border-radius:8px;padding:16px;}
+.obs-r-value{font-size:28px;font-weight:800;color:var(--blue-700);margin:6px 0 10px;}
+
 /* ============================================================
    3. 시뮬레이터
    ============================================================ */
@@ -338,6 +354,8 @@ input[type=range]::-moz-range-thumb{
 .gallery-card .g-preview{color:var(--gray-500);font-size:14px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .gallery-card .g-scenario{font-size:12.5px;background:var(--blue-50);border-radius:6px;padding:8px;color:var(--blue-700);}
 .gallery-card .g-time{font-size:12px;color:var(--gray-500);margin-top:8px;}
+.gallery-card .g-thumb{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;margin-bottom:10px;background:var(--gray-200);}
+.g-image-badge{font-size:12px;color:var(--blue-700);}
 .empty-state{text-align:center;padding:60px 20px;color:var(--gray-500);}
 
 /* ============================================================
@@ -351,6 +369,10 @@ input[type=range]::-moz-range-thumb{
 }
 .form-row textarea{min-height:140px;resize:vertical;line-height:1.6;}
 .form-hint{font-size:13px;color:var(--blue-700);background:var(--blue-50);padding:8px 10px;border-radius:6px;margin-top:6px;}
+.form-row input[type=file]{width:100%;font-size:13.5px;padding:8px 0;}
+.image-preview{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.image-preview img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--gray-200);}
+.modal-image{width:100%;border-radius:8px;margin-bottom:14px;display:block;}
 .sticky-note{background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:12px 14px;font-size:13.5px;margin-bottom:20px;}
 .feedback-item{border-top:1px solid var(--gray-200);padding:12px 0;}
 .feedback-item .f-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700;}
@@ -475,13 +497,13 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
       <p style="margin-top:6px;color:var(--gray-500);">온실효과 강화로 인한 지구온난화의 메커니즘을 이해하고, 엘니뇨·사막화 등의 현상이 지구 환경과 인간 생활에 미치는 영향과 대처 방안을 분석할 수 있다.</p>
     </div>
 
-    <h2 class="section-title" style="font-size:20px;">차시 흐름 (40분)</h2>
+    <h2 class="section-title" style="font-size:20px;">차시 흐름 (50분)</h2>
     <ol class="progressbar" id="guideProgressbar" aria-hidden="true">
       <li data-stage="intro"></li><li data-stage="explore"></li><li data-stage="apply"></li><li data-stage="wrap"></li>
     </ol>
 
     <div class="tabs" id="guideTabs" role="tablist">
-      <button class="tab-btn" role="tab" data-tab="intro">① 도입 · 5분</button>
+      <button class="tab-btn" role="tab" data-tab="intro">① 도입 · 15분</button>
       <button class="tab-btn" role="tab" data-tab="explore">② 탐색 · 20분</button>
       <button class="tab-btn" role="tab" data-tab="apply">③ 적용 · 10분</button>
       <button class="tab-btn" role="tab" data-tab="wrap">④ 정리 · 5분</button>
@@ -489,7 +511,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
 
     <div class="tab-panel" data-panel="intro">
       <div class="card">
-        <span class="badge">5분</span>
+        <span class="badge">3분</span>
         <h3 style="margin:10px 0 8px;font-size:17px;">전 지구적 기상 재난 영상 시청</h3>
         <p style="color:var(--gray-500);margin-bottom:10px;">영상을 보고 학습목표를 확인합니다. 오늘 우리가 답을 어림해볼 질문은 "인간의 선택이 지구의 미래 기온을 얼마나 바꿀 수 있을까?" 입니다.</p>
         <b>학생 역할</b>
@@ -497,6 +519,51 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
           <li>· 답을 자유롭게 어림해보기</li>
           <li>· 짝과 생각 공유하기</li>
         </ul>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <span class="badge">12분</span>
+        <h3 style="margin:10px 0 8px;font-size:17px;">🌍 실측 데이터로 상관관계 확인하기</h3>
+        <p style="color:var(--gray-500);margin-bottom:14px;">시뮬레이터로 들어가기 전에, 실제 관측 기관이 공개한 원본 데이터로 "CO₂ 농도가 오를 때 전지구 평균 기온도 함께 오르는가?"를 먼저 눈으로 확인합니다.</p>
+
+        <b>① 데이터 다운로드 가이드</b>
+        <ol style="margin:8px 0 16px;color:var(--gray-500);line-height:1.7;">
+          <li><b>CO₂ 농도</b> — <a href="https://gml.noaa.gov/ccgg/trends/data.html" target="_blank" rel="noopener noreferrer">NOAA GML Trends in CO2</a> 접속 → "Mauna Loa CO2 <b>annual mean</b> data" 옆의 <b>CSV</b> 클릭 (파일명 co2_annmean_mlo.csv)</li>
+          <li><b>전지구 평균기온</b> — <a href="https://data.giss.nasa.gov/gistemp/" target="_blank" rel="noopener noreferrer">NASA GISS GISTEMP</a> 접속 → "Global-mean monthly, seasonal, and annual means" 표에서 <b>Global(Land+Ocean)</b> 행의 CSV 클릭 (파일명 GLB.Ts+dSST.csv)</li>
+          <li>내려받은 두 파일을 아래 업로드 칸에 각각 넣고 <b>분석하기</b>를 누르세요.</li>
+        </ol>
+
+        <div class="obs-upload-grid">
+          <label class="obs-upload-slot">
+            <span>📈 CO₂ 농도 파일 (.csv)</span>
+            <input type="file" id="co2FileInput" accept=".csv,.txt">
+            <span class="obs-upload-name" id="co2FileName">파일을 선택하세요</span>
+          </label>
+          <label class="obs-upload-slot">
+            <span>🌡 기온 편차 파일 (.csv)</span>
+            <input type="file" id="tempFileInput" accept=".csv,.txt">
+            <span class="obs-upload-name" id="tempFileName">파일을 선택하세요</span>
+          </label>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnAnalyzeCorr">📊 분석하기</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnUseBackupCorr">⚡ 다운로드가 어렵다면 백업 데이터로 바로 확인</button>
+        </div>
+        <p id="corrErrorMsg" class="obs-error" hidden></p>
+
+        <div class="obs-result" id="obsResult" hidden>
+          <div class="obs-result-grid">
+            <div class="chart-canvas-holder">
+              <canvas id="corrCanvas" width="480" height="320" aria-label="CO2 농도-기온 편차 산점도"></canvas>
+            </div>
+            <div class="obs-stat-box" id="obsStatBox"></div>
+          </div>
+        </div>
+
+        <div class="quote-block" style="margin-top:16px;">
+          💬 상관계수 값은 무엇을 의미하나요? 상관관계가 있다고 해서 CO₂가 기온 상승의 <b>원인</b>이라고 바로 단정할 수 있을까요? 다음 "탐색" 단계에서 시뮬레이터로 변수를 직접 조작하며 실제 인과관계를 확인해봅시다.
+        </div>
       </div>
     </div>
     <div class="tab-panel" data-panel="explore">
@@ -509,6 +576,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
           <li>☐ 화석연료 사용량을 바꿔보고 CO₂ 농도 변화 관찰하기</li>
           <li>☐ 에너지 불균형이 양(+)이 되는 조건 찾아보기</li>
           <li>☐ 1.5°C 기준선을 넘지 않는 조합 찾아보기</li>
+          <li>☐ 도입 단계에서 확인한 실측 데이터 상관관계와 시뮬레이터 결과를 비교해보기</li>
         </ul>
         <a href="#simulator" class="btn btn-primary">🌡 시뮬레이터로 이동</a>
       </div>
@@ -536,9 +604,9 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
       <tbody>
         <tr>
           <td><b>① 데이터 기반<br>지구온난화 원인 분석</b><br><span class="badge badge-gray" style="margin-top:6px;">관찰평가</span></td>
-          <td>시뮬레이션 데이터를 논거로 복합적 인과관계를 정확히 분석하고 논리적으로 설명</td>
-          <td>변수 조작에 따른 기후 변화 데이터를 확인하고 주요 요인 간 인과관계 파악</td>
-          <td>시각적 데이터 변화를 관찰하고, 도움을 받아 기본적 인과관계 이해</td>
+          <td>실측 관측 데이터의 상관관계와 시뮬레이션 결과를 모두 논거로 복합적 인과관계를 정확히 분석하고 논리적으로 설명</td>
+          <td>실측 데이터에서 상관계수를 계산하고, 변수 조작에 따른 시뮬레이션 데이터를 확인해 주요 요인 간 인과관계 파악</td>
+          <td>실측 데이터와 시뮬레이션의 시각적 변화를 관찰하고, 도움을 받아 기본적 인과관계 이해</td>
         </tr>
         <tr>
           <td><b>② 지구온난화 대응<br>방안 제안 및 성찰</b><br><span class="badge badge-gray" style="margin-top:6px;">수행평가</span></td>
@@ -700,6 +768,15 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
             <label for="fContent">내용</label>
             <textarea id="fContent" required placeholder="내용을 입력하세요..."></textarea>
           </div>
+          <div class="form-row">
+            <label for="fImage">이미지 첨부 (선택, 5MB 이하)</label>
+            <input type="file" id="fImage" accept="image/*">
+            <div class="form-hint">사진·스캔한 활동지 등을 첨부할 수 있어요. 이미지는 임시저장되지 않습니다.</div>
+            <div class="image-preview" id="imagePreview" hidden>
+              <img id="imagePreviewImg" alt="첨부 이미지 미리보기">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveImage">✕ 제거</button>
+            </div>
+          </div>
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">제출하기</button>
         </form>
       </div>
@@ -748,7 +825,10 @@ import {
   SITE_DATA, CLIMATE, runClimateSimulation, summarizeSeries, clamp,
   SLIDERS, SLIDERS_ADVANCED, ALL_SLIDERS, PRESETS, COMPARE_COLORS,
   LS_KEYS, lsGet, lsSet, genId, escapeHtml, showToast, downloadBlob,
-  addSubmission, addFeedback, subscribeBoard, subscribeFeedback
+  addSubmission, addFeedback, subscribeBoard, subscribeFeedback,
+  CO2_BACKUP, TEMP_BACKUP, buildCo2BackupCsv, buildTempBackupCsv,
+  parseCo2Csv, parseTempCsv, matchByYear, pearsonR,
+  uploadSubmissionImage, IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_ACCEPT
 } from './common.js';
 
 /* -- 계산식 정합성 자체 점검 (콘솔) : 기본값 기준 2100년 ΔT 2.5~3.5°C / CO2 600~700ppm -- */
@@ -907,12 +987,166 @@ document.getElementById('guideTabs').addEventListener('click', (e)=>{
   location.hash = '#guide:' + btn.dataset.tab;
 });
 
+/* ----------------------------------------------------------------------------
+   4-b. 실측 데이터로 상관관계 확인하기 (도입 단계 탐구 활동)
+   ---------------------------------------------------------------------------- */
+function readFileAsText(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(file);
+  });
+}
+function mapFromBackup(pairsArr){
+  const m = new Map();
+  pairsArr.forEach(([y,v])=>m.set(y,v));
+  return m;
+}
+function initCorrelationActivity(){
+  const co2Input = document.getElementById('co2FileInput');
+  const tempInput = document.getElementById('tempFileInput');
+  const co2Name = document.getElementById('co2FileName');
+  const tempName = document.getElementById('tempFileName');
+  const errBox = document.getElementById('corrErrorMsg');
+  if(!co2Input || !tempInput) return; // 안전장치
+
+  co2Input.addEventListener('change', ()=>{
+    co2Name.textContent = co2Input.files[0] ? co2Input.files[0].name : '파일을 선택하세요';
+  });
+  tempInput.addEventListener('change', ()=>{
+    tempName.textContent = tempInput.files[0] ? tempInput.files[0].name : '파일을 선택하세요';
+  });
+
+  document.getElementById('btnAnalyzeCorr').addEventListener('click', async ()=>{
+    errBox.hidden = true;
+    const co2File = co2Input.files[0];
+    const tempFile = tempInput.files[0];
+    if(!co2File || !tempFile){
+      errBox.textContent = '⚠️ CO₂ 파일과 기온 파일을 모두 선택한 뒤 분석하기를 눌러주세요.';
+      errBox.hidden = false;
+      return;
+    }
+    try{
+      const [co2Text, tempText] = await Promise.all([readFileAsText(co2File), readFileAsText(tempFile)]);
+      const co2Map = parseCo2Csv(co2Text);
+      const tempMap = parseTempCsv(tempText);
+      runCorrelationAnalysis(co2Map, tempMap, { co2Label: co2File.name, tempLabel: tempFile.name });
+    }catch(e){
+      console.error(e);
+      errBox.textContent = '⚠️ 파일을 읽는 중 문제가 발생했습니다. NOAA/NASA 원본 CSV 파일이 맞는지 확인해주세요.';
+      errBox.hidden = false;
+    }
+  });
+
+  document.getElementById('btnUseBackupCorr').addEventListener('click', ()=>{
+    errBox.hidden = true;
+    const co2Map = mapFromBackup(CO2_BACKUP);
+    const tempMap = mapFromBackup(TEMP_BACKUP);
+    runCorrelationAnalysis(co2Map, tempMap, { co2Label:'백업 데이터(NOAA 관측치)', tempLabel:'백업 데이터(NASA GISTEMP)' });
+    showToast('백업 데이터로 분석했어요. 가능하면 원본 사이트에서 직접 받아 다시 확인해보세요!');
+  });
+}
+function runCorrelationAnalysis(co2Map, tempMap, meta){
+  const errBox = document.getElementById('corrErrorMsg');
+  const pairs = matchByYear(co2Map, tempMap);
+  if(pairs.length < 3){
+    errBox.textContent = '⚠️ 두 데이터에서 연도가 겹치는 값이 너무 적습니다. 파일이 올바른지, 연도(Year) 열이 있는지 확인해주세요.';
+    errBox.hidden = false;
+    document.getElementById('obsResult').hidden = true;
+    return;
+  }
+  const r = pearsonR(pairs);
+  drawCorrScatter(pairs);
+  const interpretation = interpretR(r);
+  document.getElementById('obsStatBox').innerHTML = `
+    <div style="font-size:13px;color:var(--gray-500);font-weight:700;">피어슨 상관계수 (r)</div>
+    <div class="obs-r-value">${r==null?'계산 불가':r.toFixed(3)}</div>
+    <div style="font-size:13.5px;color:var(--gray-500);line-height:1.6;">${interpretation}</div>
+    <hr class="sep" style="margin:14px 0;">
+    <div style="font-size:12.5px;color:var(--gray-500);line-height:1.6;">
+      매칭된 연도: ${pairs[0].year}~${pairs[pairs.length-1].year}년 (${pairs.length}개)<br>
+      CO₂ 자료: ${escapeHtml(meta.co2Label)}<br>
+      기온 자료: ${escapeHtml(meta.tempLabel)}
+    </div>
+  `;
+  document.getElementById('obsResult').hidden = false;
+}
+function interpretR(r){
+  if(r == null) return '상관계수를 계산할 수 없습니다.';
+  const a = Math.abs(r);
+  const dir = r >= 0 ? '양(+)의' : '음(-)의';
+  let strength = '거의 없는';
+  if(a >= 0.9) strength = '매우 강한';
+  else if(a >= 0.7) strength = '강한';
+  else if(a >= 0.4) strength = '중간 정도의';
+  else if(a >= 0.2) strength = '약한';
+  return `CO₂ 농도와 전지구 평균 기온 사이에 <b>${strength} ${dir} 상관관계</b>가 나타납니다. (상관계수만으로는 인과관계를 증명할 수 없습니다 — 다음 단계에서 시뮬레이터로 직접 확인해보세요.)`;
+}
+function drawCorrScatter(pairs){
+  const canvas = document.getElementById('corrCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || 480, h = 320;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const pad = { l:46, r:14, t:14, b:32 };
+  const xs = pairs.map(p=>p.co2), ys = pairs.map(p=>p.temp);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const yMin = Math.min(...ys), yMax = Math.max(...ys);
+  const xPad = (xMax-xMin) * 0.08 || 1, yPad = (yMax-yMin) * 0.12 || 0.1;
+  const x0 = xMin - xPad, x1 = xMax + xPad, y0 = yMin - yPad, y1 = yMax + yPad;
+  const toX = v => pad.l + (v-x0)/(x1-x0) * (w-pad.l-pad.r);
+  const toY = v => h - pad.b - (v-y0)/(y1-y0) * (h-pad.t-pad.b);
+
+  // 격자 + 축 라벨
+  ctx.strokeStyle = '#E9E9E7'; ctx.fillStyle = '#787774'; ctx.font = '11px Pretendard, sans-serif';
+  for(let i=0;i<=4;i++){
+    const yv = y0 + (y1-y0)*i/4;
+    const yy = toY(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(w-pad.r,yy); ctx.stroke();
+    ctx.fillText(yv.toFixed(2), 4, yy+4);
+  }
+  for(let i=0;i<=4;i++){
+    const xv = x0 + (x1-x0)*i/4;
+    const xx = toX(xv);
+    ctx.fillText(Math.round(xv), xx-10, h-10);
+  }
+  ctx.fillText('CO₂ (ppm) →', w-pad.r-70, h-2);
+  ctx.save(); ctx.translate(12, pad.t+8); ctx.fillText('↑ 기온편차(°C)', 0, 0); ctx.restore();
+
+  // 최소제곱 추세선
+  const n = pairs.length;
+  const mx = xs.reduce((s,v)=>s+v,0)/n, my = ys.reduce((s,v)=>s+v,0)/n;
+  let sxy=0, sxx=0;
+  pairs.forEach(p=>{ sxy += (p.co2-mx)*(p.temp-my); sxx += (p.co2-mx)*(p.co2-mx); });
+  if(sxx > 0){
+    const slope = sxy/sxx, intercept = my - slope*mx;
+    ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(toX(x0), toY(slope*x0+intercept));
+    ctx.lineTo(toX(x1), toY(slope*x1+intercept));
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // 산점
+  ctx.fillStyle = '#1D4ED8';
+  pairs.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(toX(p.co2), toY(p.temp), 3.5, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
 function renderEvalAccordion(){
   const items = [
     { title:'① 데이터 기반 지구온난화 원인 분석 (관찰평가)', rows:[
-      ['심화','시뮬레이션 데이터를 논거로 복합적 인과관계를 정확히 분석하고 논리적으로 설명'],
-      ['기본','변수 조작에 따른 기후 변화 데이터를 확인하고 주요 요인 간 인과관계 파악'],
-      ['기초','시각적 데이터 변화를 관찰하고, 도움을 받아 기본적 인과관계 이해']
+      ['심화','실측 관측 데이터의 상관관계와 시뮬레이션 결과를 모두 논거로 복합적 인과관계를 정확히 분석하고 논리적으로 설명'],
+      ['기본','실측 데이터에서 상관계수를 계산하고, 변수 조작에 따른 시뮬레이션 데이터를 확인해 주요 요인 간 인과관계 파악'],
+      ['기초','실측 데이터와 시뮬레이션의 시각적 변화를 관찰하고, 도움을 받아 기본적 인과관계 이해']
     ]},
     { title:'② 지구온난화 대응 방안 제안 및 성찰 (수행평가)', rows:[
       ['심화','데이터를 근거로 타당한 대응 정책을 제안하고, 세계시민으로서의 역할을 깊이 성찰'],
@@ -1466,7 +1700,9 @@ function renderResources(){
   const downloads = [
     { label:'📄 탐구 활동지', filename:'탐구활동지.txt', content: buildWorksheetText() },
     { label:'📄 정책 제안서 양식', filename:'정책제안서_양식.txt', content: buildPolicyTemplate() },
-    { label:'📄 성찰일지 양식', filename:'성찰일지_양식.txt', content: buildReflectionTemplate() }
+    { label:'📄 성찰일지 양식', filename:'성찰일지_양식.txt', content: buildReflectionTemplate() },
+    { label:'🌍 CO₂ 농도 백업 데이터 (CSV)', filename:'co2_backup_1959-2023.csv', content: buildCo2BackupCsv() },
+    { label:'🌡 전지구 기온편차 백업 데이터 (CSV)', filename:'temp_anomaly_backup_1959-2023.csv', content: buildTempBackupCsv() }
   ];
   document.getElementById('downloadRow').innerHTML = downloads.map((d,i)=>`<button class="btn btn-secondary" data-dl="${i}">${d.label}</button>`).join('');
   document.getElementById('downloadRow').querySelectorAll('[data-dl]').forEach(btn=>{
@@ -1506,13 +1742,50 @@ const fAuthor = document.getElementById('fAuthor');
 const fType = document.getElementById('fType');
 const fScenario = document.getElementById('fScenario');
 const fContent = document.getElementById('fContent');
+const fImage = document.getElementById('fImage');
 const typeHint = document.getElementById('typeHint');
+const imagePreview = document.getElementById('imagePreview');
+const imagePreviewImg = document.getElementById('imagePreviewImg');
 
 function initSubmitForm(){
   fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
   renderScenarioSelectOptions();
   updateTypeHint();
   loadDraft();
+  initImageAttachment();
+}
+
+let selectedImagePreviewUrl = null;
+function initImageAttachment(){
+  fImage.addEventListener('change', ()=>{
+    const file = fImage.files[0];
+    if(!file) { clearImagePreview(); return; }
+    if(!file.type.startsWith('image/')){
+      showToast('이미지 파일만 첨부할 수 있어요.');
+      fImage.value = '';
+      clearImagePreview();
+      return;
+    }
+    if(file.size > IMAGE_UPLOAD_MAX_BYTES){
+      showToast('이미지 용량은 5MB 이하여야 해요.');
+      fImage.value = '';
+      clearImagePreview();
+      return;
+    }
+    if(selectedImagePreviewUrl) URL.revokeObjectURL(selectedImagePreviewUrl);
+    selectedImagePreviewUrl = URL.createObjectURL(file);
+    imagePreviewImg.src = selectedImagePreviewUrl;
+    imagePreview.hidden = false;
+  });
+  document.getElementById('btnRemoveImage').addEventListener('click', ()=>{
+    fImage.value = '';
+    clearImagePreview();
+  });
+}
+function clearImagePreview(){
+  if(selectedImagePreviewUrl){ URL.revokeObjectURL(selectedImagePreviewUrl); selectedImagePreviewUrl = null; }
+  imagePreviewImg.src = '';
+  imagePreview.hidden = true;
 }
 function renderScenarioSelectOptions(){
   const list = lsGet(LS_KEYS.scenarios, []);
@@ -1560,21 +1833,34 @@ document.getElementById('submitForm').addEventListener('submit', async (e)=>{
   }
   const submitBtn = e.target.querySelector('button[type=submit]');
   submitBtn.disabled = true;
+  const originalBtnText = submitBtn.textContent;
   try{
+    const id = genId('sub');
+    let imageUrl = null;
+    const imageFile = fImage.files[0];
+    if(imageFile){
+      submitBtn.textContent = '이미지 업로드 중…';
+      imageUrl = await uploadSubmissionImage(id, imageFile);
+    }
+    submitBtn.textContent = '제출 중…';
     await addSubmission({
+      id,
       group: fGroup.value,
       author: fAuthor.value.trim(),
       type: fType.value,
       content: fContent.value.trim(),
-      scenarioSnapshot
+      scenarioSnapshot,
+      imageUrl
     });
     showToast('제출이 완료되었습니다!');
-    fContent.value = ''; fAuthor.value = '';
+    fContent.value = ''; fAuthor.value = ''; fImage.value = '';
+    clearImagePreview();
     lsSet(LS_KEYS.draft, null);
   }catch(err){
-    // addSubmission 내부에서 이미 오류 토스트를 표시합니다.
+    // addSubmission/uploadSubmissionImage 내부에서 이미 오류 토스트를 표시합니다.
   }finally{
     submitBtn.disabled = false;
+    submitBtn.textContent = originalBtnText;
   }
 });
 
@@ -1592,6 +1878,10 @@ function scenarioSnapshotHtml(snap){
   const name = snap.name ? escapeHtml(snap.name) + ' — ' : '';
   return `<div class="g-scenario">📎 ${name}2100년 +${snap.results.tempAt2100}°C / ${snap.results.co2At2100}ppm</div>`;
 }
+function galleryThumbHtml(s){
+  if(!s.imageUrl) return '';
+  return `<img class="g-thumb" src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.group)} 제출 첨부 이미지" loading="lazy">`;
+}
 
 function renderGallery(){
   const list = state.boardCache;
@@ -1603,6 +1893,7 @@ function renderGallery(){
   }
   grid.innerHTML = list.map(s=>`
     <div class="card card-hover gallery-card" data-id="${s.id}">
+      ${galleryThumbHtml(s)}
       <div class="g-head">
         <b>${escapeHtml(s.group)}</b>
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
@@ -1628,6 +1919,7 @@ function renderSubmitBoard(){
   const feedbacks = state.feedbackCache;
   grid.innerHTML = list.map(s=>{
     const count = feedbacks.filter(f=>f.submissionId===s.id).length;
+    const imgTag = s.imageUrl ? '<span class="g-image-badge">📷 이미지 · </span>' : '';
     return `
     <div class="card card-hover gallery-card" data-id="${s.id}">
       <div class="g-head">
@@ -1635,7 +1927,7 @@ function renderSubmitBoard(){
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
       </div>
       <div class="g-preview">${escapeHtml(s.content)}</div>
-      <div class="g-time">💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
+      <div class="g-time">${imgTag}💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
     </div>`;
   }).join('');
   grid.querySelectorAll('.gallery-card').forEach(card=>{
@@ -1654,6 +1946,7 @@ function openSubmissionModal(id){
     <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
     <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)}</h2>
     <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
+    ${sub.imageUrl ? `<img class="modal-image" src="${escapeHtml(sub.imageUrl)}" alt="${escapeHtml(sub.group)} 제출 첨부 이미지">` : ''}
     <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
     ${scenarioSnapshotHtml(sub.scenarioSnapshot)}
     <hr class="sep">
@@ -1711,6 +2004,7 @@ function init(){
   recompute();
   renderEvalAccordion();
   renderResources();
+  initCorrelationActivity();
   initSubmitForm();
   renderScenarioList();
   applyRoute();

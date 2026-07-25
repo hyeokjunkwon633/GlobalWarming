@@ -20,6 +20,9 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import {
+  getStorage, ref as storageRef, uploadBytes, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js";
 
 // 기존 index.html(단일 파일 버전)에서 쓰던 것과 동일한 프로젝트 설정입니다.
 export const firebaseConfig = {
@@ -35,6 +38,7 @@ export const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const db = getAuthSafeFirestore();
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 
 function getAuthSafeFirestore(){
   // Firestore 초기화 자체는 항상 시도합니다. 콘솔에서 Firestore Database를
@@ -78,7 +82,9 @@ export const SITE_DATA = {
   links: [
     { title: '기상청 기후정보포털', url: 'https://climate.go.kr' },
     { title: 'IPCC (Intergovernmental Panel on Climate Change)', url: 'https://www.ipcc.ch' },
-    { title: 'NASA Climate Change', url: 'https://climate.nasa.gov' }
+    { title: 'NASA Climate Change', url: 'https://climate.nasa.gov' },
+    { title: 'NOAA GML — 실측 CO₂ 농도 데이터', url: 'https://gml.noaa.gov/ccgg/trends/data.html' },
+    { title: 'NASA GISS GISTEMP — 실측 전지구 기온 데이터', url: 'https://data.giss.nasa.gov/gistemp/' }
   ]
 };
 
@@ -207,6 +213,165 @@ export const PRESETS = [
 export const COMPARE_COLORS = ['#1D4ED8', '#DC2626', '#0EA5E9'];
 
 /* ----------------------------------------------------------------------------
+   2-b. 실측 관측 데이터 (도입 단계 "실측 데이터로 상관관계 확인하기" 활동용)
+   ----------------------------------------------------------------------------
+   학생은 원칙적으로 NOAA/NASA 원본 사이트에서 직접 CSV를 내려받아 업로드합니다.
+   아래 배열은 인터넷 연결이 안 되거나 다운로드에 실패했을 때 쓰는 "백업 데이터"이며,
+   실제 관측치를 그대로 옮겨 담았습니다(가공하지 않은 실측값).
+   - CO2: NOAA GML Mauna Loa 관측소 연평균 (ppm) — 1959~1974는 Scripps 해양연구소(SIO) 측정치 포함
+     출처: gml.noaa.gov/ccgg/trends/data.html (co2_annmean_mlo.csv)
+   - 기온: NASA GISS GISTEMP v4, 전지구 연평균 기온 편차 (°C, 1951~1980년 평균 기준)
+     출처: data.giss.nasa.gov/gistemp (GLB.Ts+dSST.csv)
+   ---------------------------------------------------------------------------- */
+export const OBS_DATA_SOURCES = {
+  co2: { name: 'NOAA GML Mauna Loa 연평균 CO₂ 농도', page: 'https://gml.noaa.gov/ccgg/trends/data.html', file: 'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.csv' },
+  temp: { name: 'NASA GISS GISTEMP v4 전지구 연평균 기온 편차', page: 'https://data.giss.nasa.gov/gistemp/', file: 'https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv' }
+};
+
+// [year, CO2 연평균(ppm)]
+export const CO2_BACKUP = [
+  [1959,315.98],[1960,316.91],[1961,317.64],[1962,318.45],[1963,318.99],[1964,319.62],[1965,320.04],
+  [1966,321.37],[1967,322.18],[1968,323.05],[1969,324.62],[1970,325.68],[1971,326.32],[1972,327.46],
+  [1973,329.68],[1974,330.19],[1975,331.13],[1976,332.03],[1977,333.84],[1978,335.41],[1979,336.84],
+  [1980,338.76],[1981,340.12],[1982,341.48],[1983,343.15],[1984,344.87],[1985,346.35],[1986,347.61],
+  [1987,349.31],[1988,351.69],[1989,353.20],[1990,354.45],[1991,355.70],[1992,356.54],[1993,357.21],
+  [1994,358.96],[1995,360.97],[1996,362.74],[1997,363.88],[1998,366.84],[1999,368.54],[2000,369.71],
+  [2001,371.32],[2002,373.45],[2003,375.98],[2004,377.70],[2005,379.98],[2006,382.09],[2007,384.02],
+  [2008,385.83],[2009,387.64],[2010,390.10],[2011,391.85],[2012,394.06],[2013,396.74],[2014,398.81],
+  [2015,401.01],[2016,404.41],[2017,406.76],[2018,408.72],[2019,411.65],[2020,414.21],[2021,416.41],
+  [2022,418.53],[2023,421.08]
+];
+// [year, 전지구 평균기온 편차(°C, 1951~1980 기준)]
+export const TEMP_BACKUP = [
+  [1959,0.32],[1960,0.25],[1961,0.35],[1962,0.31],[1963,0.33],[1964,0.06],[1965,0.16],
+  [1966,0.22],[1967,0.25],[1968,0.20],[1969,0.34],[1970,0.28],[1971,0.16],[1972,0.27],
+  [1973,0.42],[1974,0.20],[1975,0.26],[1976,0.15],[1977,0.47],[1978,0.37],[1979,0.45],
+  [1980,0.56],[1981,0.61],[1982,0.39],[1983,0.58],[1984,0.41],[1985,0.41],[1986,0.46],
+  [1987,0.60],[1988,0.64],[1989,0.54],[1990,0.72],[1991,0.70],[1992,0.48],[1993,0.53],
+  [1994,0.59],[1995,0.74],[1996,0.63],[1997,0.78],[1998,0.94],[1999,0.68],[2000,0.69],
+  [2001,0.85],[2002,0.90],[2003,0.90],[2004,0.83],[2005,0.97],[2006,0.93],[2007,0.95],
+  [2008,0.82],[2009,0.95],[2010,1.04],[2011,0.90],[2012,0.94],[2013,0.98],[2014,1.03],
+  [2015,1.18],[2016,1.29],[2017,1.20],[2018,1.12],[2019,1.25],[2020,1.28],[2021,1.13],
+  [2022,1.17],[2023,1.47]
+];
+
+export function buildCo2BackupCsv(){
+  const lines = ['year,co2_ppm'];
+  CO2_BACKUP.forEach(([y,v])=>lines.push(`${y},${v}`));
+  return lines.join('\n') + '\n';
+}
+export function buildTempBackupCsv(){
+  const lines = ['year,temp_anomaly_c'];
+  TEMP_BACKUP.forEach(([y,v])=>lines.push(`${y},${v}`));
+  return lines.join('\n') + '\n';
+}
+
+/* ---- CSV 파싱: 학생이 올린 실제 NOAA/NASA 파일 형식을 최대한 유연하게 인식 ---- */
+function splitCells(line){
+  return (line.includes(',') ? line.split(',') : line.trim().split(/\s+/)).map(s=>s.trim());
+}
+function toNumOrNull(tok){
+  if(tok == null) return null;
+  const t = String(tok).trim();
+  if(t === '' || /^\*+$/.test(t)) return null; // GISTEMP는 결측치를 "***"로 표기
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+/** NOAA co2_annmean_mlo(.csv/.txt) → Map<year, ppm> */
+export function parseCo2Csv(text){
+  const out = new Map();
+  String(text || '').split(/\r?\n/).forEach(raw=>{
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) return;
+    const cols = splitCells(line);
+    if(cols.length < 2) return;
+    const yr = parseInt(cols[0], 10);
+    if(!Number.isInteger(yr) || yr < 1900 || yr > 2100) return; // "year,mean,unc" 헤더 행 등은 건너뜀
+    const val = toNumOrNull(cols[1]);
+    if(val != null) out.set(yr, val);
+  });
+  return out;
+}
+/** NASA GLB.Ts+dSST(.csv/.txt, J-D 연평균 열) 또는 OWID 스타일(Entity,Year,Average) → Map<year, °C> */
+export function parseTempCsv(text){
+  const lines = String(text || '').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+
+  // 1) OWID 스타일: Entity,Code,Year,Average,... (World 행만 사용)
+  const owidHeaderIdx = lines.findIndex(l => /entity/i.test(l) && /year/i.test(l) && /average/i.test(l));
+  if(owidHeaderIdx !== -1){
+    const headers = splitCells(lines[owidHeaderIdx]);
+    const iEntity = headers.findIndex(h=>/entity/i.test(h));
+    const iYear = headers.findIndex(h=>/^year$/i.test(h));
+    const iAvg = headers.findIndex(h=>/average/i.test(h));
+    const out = new Map();
+    for(let i=owidHeaderIdx+1; i<lines.length; i++){
+      const cols = splitCells(lines[i]);
+      if(cols.length <= Math.max(iEntity,iYear,iAvg)) continue;
+      if(iEntity>=0 && !/^world$/i.test(cols[iEntity])) continue;
+      const yr = parseInt(cols[iYear], 10);
+      const val = toNumOrNull(cols[iAvg]);
+      if(Number.isInteger(yr) && val != null) out.set(yr, val);
+    }
+    if(out.size) return out;
+  }
+
+  // 2) NASA GISTEMP 표 형식: "Year,Jan,...,Dec,J-D,D-N,DJF,..." 헤더 행에서 J-D(연평균) 열을 찾음
+  const giHeaderIdx = lines.findIndex(l => /^year\s*,/i.test(l) && /j-d/i.test(l));
+  if(giHeaderIdx !== -1){
+    const headers = splitCells(lines[giHeaderIdx]);
+    const iJD = headers.findIndex(h=>h.trim().toUpperCase()==='J-D');
+    if(iJD !== -1){
+      const raw = [];
+      for(let i=giHeaderIdx+1; i<lines.length; i++){
+        const cols = splitCells(lines[i]);
+        const yr = parseInt(cols[0], 10);
+        if(!Number.isInteger(yr) || yr < 1800 || yr > 2100) continue;
+        const val = toNumOrNull(cols[iJD]);
+        if(val != null) raw.push([yr, val]);
+      }
+      // NASA 원본은 0.01°C 단위 정수로 제공됨(예: 141 → 1.41°C). 중앙값으로 단위를 자동 판별.
+      const abs = raw.map(r=>Math.abs(r[1])).sort((a,b)=>a-b);
+      const median = abs.length ? abs[Math.floor(abs.length/2)] : 0;
+      const scale = median > 5 ? 0.01 : 1;
+      const out = new Map();
+      raw.forEach(([yr,val])=>out.set(yr, Math.round(val*scale*1000)/1000));
+      if(out.size) return out;
+    }
+  }
+
+  // 3) 그 외: 단순 "year,value" 두 열 형식
+  const out = new Map();
+  lines.forEach(line=>{
+    if(line.startsWith('#')) return;
+    const cols = splitCells(line);
+    if(cols.length < 2) return;
+    const yr = parseInt(cols[0], 10);
+    const val = toNumOrNull(cols[1]);
+    if(Number.isInteger(yr) && yr>1800 && yr<2100 && val != null) out.set(yr, val);
+  });
+  return out;
+}
+/** 두 Map을 연도 기준으로 매칭 */
+export function matchByYear(co2Map, tempMap){
+  const years = [...co2Map.keys()].filter(y=>tempMap.has(y)).sort((a,b)=>a-b);
+  return years.map(y=>({ year:y, co2:co2Map.get(y), temp:tempMap.get(y) }));
+}
+/** 피어슨 상관계수 */
+export function pearsonR(pairs){
+  const n = pairs.length;
+  if(n < 2) return null;
+  const mx = pairs.reduce((s,p)=>s+p.co2,0) / n;
+  const my = pairs.reduce((s,p)=>s+p.temp,0) / n;
+  let sxy=0, sxx=0, syy=0;
+  pairs.forEach(p=>{
+    const dx = p.co2 - mx, dy = p.temp - my;
+    sxy += dx*dy; sxx += dx*dx; syy += dy*dy;
+  });
+  if(sxx===0 || syy===0) return null;
+  return sxy / Math.sqrt(sxx*syy);
+}
+
+/* ----------------------------------------------------------------------------
    3. localStorage 유틸 (기기 전용 UX 편의 기능만 남김 — §4 데이터 모델 변경)
    ---------------------------------------------------------------------------- */
 export const LS_KEYS = {
@@ -283,18 +448,66 @@ function friendlyFirestoreError(e){
   return '요청 처리 중 오류가 발생했습니다: ' + (e?.message || e);
 }
 
+/* ----------------------------------------------------------------------------
+   5-a. Firebase Storage — 제출 첨부 이미지
+   ----------------------------------------------------------------------------
+   Storage 경로: submissions/{submissionId}/{genId}_{원본파일명}
+   Firestore 문서에는 다운로드 URL(imageUrl)만 저장합니다(§6 storage.rules 참고).
+   ---------------------------------------------------------------------------- */
+export const IMAGE_UPLOAD_MAX_BYTES = 5 * 1024 * 1024; // 5MB
+export const IMAGE_UPLOAD_ACCEPT = 'image/*';
+
+function friendlyStorageError(e){
+  console.error(e);
+  if(e && e.code === 'storage/unauthorized') return '이미지 업로드 권한이 없습니다. (Storage 보안 규칙을 확인해주세요)';
+  if(e && e.code === 'storage/unknown') return 'Firebase Storage가 아직 활성화되지 않았을 수 있습니다. 선생님께 문의하세요.';
+  return '이미지 업로드 중 오류가 발생했습니다: ' + (e?.message || e);
+}
+
+/**
+ * 이미지 파일을 Firebase Storage에 업로드하고 다운로드 URL을 반환합니다.
+ * 용량(5MB)·형식(image/*) 검증을 먼저 수행합니다.
+ * @param {string} submissionId
+ * @param {File} file
+ * @returns {Promise<string>} 다운로드 URL
+ */
+export async function uploadSubmissionImage(submissionId, file){
+  if(!file.type || !file.type.startsWith('image/')){
+    const err = new Error('이미지 파일만 첨부할 수 있습니다.');
+    showToast(err.message);
+    throw err;
+  }
+  if(file.size > IMAGE_UPLOAD_MAX_BYTES){
+    const err = new Error('이미지 용량은 5MB 이하여야 합니다.');
+    showToast(err.message);
+    throw err;
+  }
+  try{
+    const path = `submissions/${submissionId}/${genId('img')}_${file.name}`;
+    const fileRef = storageRef(storage, path);
+    await uploadBytes(fileRef, file, { contentType: file.type });
+    return await getDownloadURL(fileRef);
+  }catch(e){
+    showToast(friendlyStorageError(e));
+    throw e;
+  }
+}
+
 /**
  * 제출 1건을 board(실명 없음) + private(실명 포함) 두 컬렉션에 동시 기록합니다.
- * @param {{group:string, author:string, type:string, content:string, scenarioSnapshot:object|null}} data
+ * 이미지를 첨부하는 경우, Storage 업로드 경로와 문서 id를 맞추기 위해 미리 생성한
+ * id를 data.id로 전달할 수 있습니다(생략 시 이 함수가 새로 생성합니다).
+ * @param {{id?:string, group:string, author:string, type:string, content:string, scenarioSnapshot:object|null, imageUrl?:string|null}} data
  * @returns {Promise<string>} 생성된 문서 id
  */
 export async function addSubmission(data){
-  const id = genId('sub');
+  const id = data.id || genId('sub');
   const base = {
     group: data.group,
     type: data.type,
     content: data.content,
     scenarioSnapshot: data.scenarioSnapshot || null,
+    imageUrl: data.imageUrl || null,
     createdAt: serverTimestamp()
   };
   try{
@@ -377,7 +590,7 @@ export function exportAllDataJson(privateSubmissions, feedback){
 
 /** 전체 내보내기(CSV) — 제출물만 간단한 표 형태로 저장합니다(채점용). */
 export function exportSubmissionsCsv(privateSubmissions){
-  const header = ['id','group','author','type','content','tempAt2100','co2At2100','createdAt'];
+  const header = ['id','group','author','type','content','tempAt2100','co2At2100','imageUrl','createdAt'];
   const esc = (v)=>{
     const s = (v ?? '').toString().replace(/"/g,'""');
     return `"${s}"`;
@@ -386,7 +599,7 @@ export function exportSubmissionsCsv(privateSubmissions){
     const snap = s.scenarioSnapshot;
     return [
       s.id, s.group, s.author, s.type, s.content,
-      snap?.results?.tempAt2100 ?? '', snap?.results?.co2At2100 ?? '',
+      snap?.results?.tempAt2100 ?? '', snap?.results?.co2At2100 ?? '', s.imageUrl ?? '',
       s.createdAt?.toDate ? s.createdAt.toDate().toISOString() : ''
     ].map(esc).join(',');
   });
