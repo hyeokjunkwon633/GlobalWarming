@@ -240,6 +240,21 @@ hr.sep{border:none;border-top:1px solid var(--gray-200);margin:32px 0;}
 .obs-stat-box{border:1px solid var(--gray-200);border-radius:8px;padding:16px;}
 .obs-r-value{font-size:28px;font-weight:800;color:var(--blue-700);margin:6px 0 10px;}
 #corrCanvas{width:100%;height:320px;display:block;}
+.obs-step-title{font-size:13px;font-weight:700;color:var(--gray-500);margin:18px 0 8px;display:flex;align-items:center;gap:6px;}
+.obs-step-title .obs-step-num{
+  display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;
+  background:var(--blue-700);color:#fff;font-size:11px;font-weight:800;flex:0 0 auto;
+}
+.obs-preview-meta{font-size:12.5px;color:var(--gray-500);margin-bottom:8px;}
+.obs-preview-table-wrap{max-height:190px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;}
+.obs-preview-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.obs-preview-table th{position:sticky;top:0;background:var(--blue-50);padding:6px 12px;text-align:left;font-weight:700;color:var(--gray-900);}
+.obs-preview-table td{padding:5px 12px;border-top:1px solid var(--gray-200);font-variant-numeric:tabular-nums;color:var(--gray-500);}
+.obs-preview-table tr:first-child td{border-top:none;}
+.obs-ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:640px){ .obs-ts-grid{grid-template-columns:1fr;} }
+.obs-ts-caption{text-align:center;font-size:12px;color:var(--gray-500);margin-top:4px;}
+#co2TsCanvas,#tempTsCanvas{width:100%;height:190px;display:block;}
 
 /* ============================================================
    3. 시뮬레이터
@@ -632,7 +647,30 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
         </div>
         <p id="corrErrorMsg" class="obs-error" hidden></p>
 
+        <div id="obsPreview" hidden>
+          <div class="obs-step-title"><span class="obs-step-num">1</span>업로드한 파일에서 실제로 읽어온 값</div>
+          <p class="obs-preview-meta" id="obsPreviewMeta"></p>
+          <div class="obs-preview-table-wrap">
+            <table class="obs-preview-table" id="obsPreviewTable"></table>
+          </div>
+        </div>
+
+        <div id="obsTimeseries" hidden>
+          <div class="obs-step-title"><span class="obs-step-num">2</span>각 데이터를 시간에 따라 따로 그려보면?</div>
+          <div class="obs-ts-grid">
+            <div>
+              <div class="chart-canvas-holder"><canvas id="co2TsCanvas" width="480" height="190" aria-label="연도별 CO2 농도 추이"></canvas></div>
+              <div class="obs-ts-caption">CO₂ 농도 (ppm)</div>
+            </div>
+            <div>
+              <div class="chart-canvas-holder"><canvas id="tempTsCanvas" width="480" height="190" aria-label="연도별 기온 편차 추이"></canvas></div>
+              <div class="obs-ts-caption">전지구 평균 기온 편차 (°C)</div>
+            </div>
+          </div>
+        </div>
+
         <div class="obs-result" id="obsResult" hidden>
+          <div class="obs-step-title"><span class="obs-step-num">3</span>두 값을 한 그래프에 겹쳐보면? (산점도)</div>
           <div class="obs-result-grid">
             <div class="chart-canvas-holder">
               <canvas id="corrCanvas" width="480" height="320" aria-label="CO2 농도-기온 편차 산점도"></canvas>
@@ -1129,9 +1167,15 @@ function runCorrelationAnalysis(co2Map, tempMap, meta){
   if(pairs.length < 3){
     errBox.textContent = '⚠️ 두 데이터에서 연도가 겹치는 값이 너무 적습니다. 파일이 올바른지, 연도(Year) 열이 있는지 확인해주세요.';
     errBox.hidden = false;
+    document.getElementById('obsPreview').hidden = true;
+    document.getElementById('obsTimeseries').hidden = true;
     document.getElementById('obsResult').hidden = true;
     return;
   }
+  renderObsPreviewTable(pairs, meta);
+  document.getElementById('obsTimeseries').hidden = false;
+  drawTimeSeries('co2TsCanvas', pairs, 'co2', '#1D4ED8', 1);
+  drawTimeSeries('tempTsCanvas', pairs, 'temp', '#DC2626', 2);
   const r = pearsonR(pairs);
   drawCorrScatter(pairs);
   const interpretation = interpretR(r);
@@ -1214,6 +1258,67 @@ function drawCorrScatter(pairs){
   pairs.forEach(p=>{
     ctx.beginPath();
     ctx.arc(toX(p.co2), toY(p.temp), 3.5, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
+/** 업로드(또는 백업) 파일에서 실제로 파싱된 연도별 값을 표로 보여줌 — "내 데이터가 진짜 읽히고 있다"는 확인용 */
+function renderObsPreviewTable(pairs, meta){
+  const metaBox = document.getElementById('obsPreviewMeta');
+  metaBox.innerHTML = `두 파일에서 연도가 겹치는 값 <b>${pairs.length}개</b>를 찾았어요 (${pairs[0].year}~${pairs[pairs.length-1].year}년) · CO₂ 파일: ${escapeHtml(meta.co2Label)} · 기온 파일: ${escapeHtml(meta.tempLabel)}`;
+  const rows = pairs.map(p=>`<tr><td>${p.year}</td><td>${p.co2.toFixed(2)}</td><td>${p.temp.toFixed(2)}</td></tr>`).join('');
+  document.getElementById('obsPreviewTable').innerHTML = `
+    <thead><tr><th>연도</th><th>CO₂ 농도 (ppm)</th><th>기온 편차 (°C)</th></tr></thead>
+    <tbody>${rows}</tbody>
+  `;
+  document.getElementById('obsPreview').hidden = false;
+}
+
+/** 연도(x) - 값(y) 개별 시계열 라인차트. 산점도로 합치기 전에 각 데이터의 실제 추세를 먼저 보여줌 */
+function drawTimeSeries(canvasId, pairs, key, color, decimals){
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || 480, h = 190;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const pad = { l:44, r:10, t:14, b:26 };
+  const xs = pairs.map(p=>p.year), ys = pairs.map(p=>p[key]);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const yMin = Math.min(...ys), yMax = Math.max(...ys);
+  const yPad = (yMax-yMin) * 0.12 || 0.1;
+  const x0 = xMin, x1 = xMax, y0 = yMin - yPad, y1 = yMax + yPad;
+  const toX = v => pad.l + (x1===x0 ? 0 : (v-x0)/(x1-x0)) * (w-pad.l-pad.r);
+  const toY = v => h - pad.b - (y1===y0 ? 0 : (v-y0)/(y1-y0)) * (h-pad.t-pad.b);
+
+  ctx.strokeStyle = '#E9E9E7'; ctx.fillStyle = '#787774'; ctx.font = '10.5px Pretendard, sans-serif';
+  for(let i=0;i<=3;i++){
+    const yv = y0 + (y1-y0)*i/3;
+    const yy = toY(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(w-pad.r,yy); ctx.stroke();
+    ctx.fillText(yv.toFixed(decimals), 2, yy+3);
+  }
+  const xTicks = 4;
+  for(let i=0;i<=xTicks;i++){
+    const xv = Math.round(x0 + (x1-x0)*i/xTicks);
+    ctx.fillText(String(xv), toX(xv)-14, h-pad.b+14);
+  }
+
+  // 실제 업로드 데이터를 그대로 이은 선 + 연도별 점
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath();
+  pairs.forEach((p,i)=>{
+    const xx = toX(p.year), yy = toY(p[key]);
+    if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+  });
+  ctx.stroke();
+  ctx.fillStyle = color;
+  pairs.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(toX(p.year), toY(p[key]), 2, 0, Math.PI*2);
     ctx.fill();
   });
 }
