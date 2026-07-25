@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 학생 공개 게시판 — 실명 없음. 읽기/쓰기 모두 로그인 없이 가능(필드 검증만)
+    match /submissions_board/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll(['group','type','content','createdAt'])
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() < 3000;
+      allow update, delete: if request.auth != null
+                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+    }
+
+    // 교사 전용, 실명 포함 — 쓰기(제출)는 로그인 없이 가능, 읽기는 교사 계정만
+    match /submissions_private/{id} {
+      allow create: if request.resource.data.keys().hasAll(['group','author','type','content','createdAt'])
+                    && request.resource.data.author is string
+                    && request.resource.data.author.size() > 0
+                    && request.resource.data.content.size() < 3000;
+      allow read: if request.auth != null
+                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+      allow update, delete: if request.auth != null
+                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+    }
+
+    // 상호 피드백 — 작성자가 모둠명뿐이라 공개 유지
+    match /feedback/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll(['submissionId','group','content','createdAt'])
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() < 1000;
+      allow update, delete: if request.auth != null
+                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+    }
+
+    // 그 외 모든 경로는 기본 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

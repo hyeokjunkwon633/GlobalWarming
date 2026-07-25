@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>데이터로 확인하는 우리의 미래 | 지구온난화와 인간의 선택</title>
-<meta name="description" content="고등학교 통합과학 탐구 수업용 기후 시뮬레이터 및 활동 홈페이지">
+<meta name="description" content="고등학교 통합과학 탐구 수업용 기후 시뮬레이터 및 활동 홈페이지 (학생용)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -226,9 +226,8 @@ hr.sep{border:none;border-top:1px solid var(--gray-200);margin:32px 0;}
 .sim-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
 .sim-grid{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:24px;align-items:start;}
 @media (max-width:900px){
-  .sim-grid{grid-template-columns:1fr;}
-  .sim-grid{display:flex;flex-direction:column;}
-  .sim-results{order:1;position:sticky;top:calc(var(--nav-h) + 8px);z-index:10;background:#fff;padding-bottom:8px;}
+  .sim-grid{display:flex;flex-direction:column;gap:20px;}
+  .sim-results{order:1;}
   .sim-controls{order:2;}
 }
 .sim-panel{border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;background:#fff;}
@@ -272,6 +271,13 @@ input[type=range]::-moz-range-thumb{
   text-align:center;font-weight:800;font-size:15px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--blue-50);
 }
 .imbalance-badge small{display:block;font-weight:400;color:var(--gray-500);font-size:12px;margin-top:2px;}
+.diagram-caption{font-size:12px;color:var(--gray-500);text-align:center;margin-top:4px;}
+.diagram-legend{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;margin-top:12px;padding:10px 12px;background:var(--blue-50);border-radius:8px;}
+.diagram-legend .dl-item{display:flex;align-items:center;gap:6px;font-size:12.5px;}
+.diagram-legend .dl-item .sw{width:10px;height:10px;border-radius:3px;flex:0 0 auto;}
+.diagram-legend .dl-item .dl-name{color:var(--gray-500);flex:1;}
+.diagram-legend .dl-item .dl-val{font-weight:800;font-variant-numeric:tabular-nums;}
+@media (max-width:480px){.diagram-legend{grid-template-columns:1fr;}}
 
 .chart-wrap{border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
 .chart-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
@@ -561,6 +567,8 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
       <div class="sim-controls">
         <div class="sim-panel">
           <div id="sliderContainer"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnToggleAdvanced" aria-expanded="false" aria-controls="advancedSliderContainer" style="margin-top:4px;width:100%;text-align:left;">🔬 고급 변수 보기 (N₂O·할로겐·오존, IPCC AR6 대응)</button>
+          <div id="advancedSliderContainer" hidden style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--gray-200);"></div>
           <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" id="btnReset">↺ 초기화</button>
             <button class="btn btn-secondary btn-sm" id="btnSaveScenario">💾 시나리오 저장</button>
@@ -592,7 +600,9 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
               <input type="range" id="yearScrub" min="2025" max="2100" step="1" value="2100" aria-label="열수지 다이어그램 기준 연도">
             </div>
           </div>
-          <svg id="heatSvg" viewBox="0 0 400 220" width="100%" role="img" aria-label="열수지 다이어그램"></svg>
+          <svg id="heatSvg" viewBox="0 0 440 210" width="100%" role="img" aria-label="열수지 다이어그램"></svg>
+          <p class="diagram-caption">화살표 굵기·진하기 = 에너지 흐름의 세기(W/m², 각 화살표별 변화 범위 기준 정규화) · 점선 화살표(대기창)는 온실기체를 거치지 않고 지표에서 우주로 바로 빠져나가는 복사입니다</p>
+          <div class="diagram-legend" id="diagramLegend"></div>
           <div class="imbalance-badge" id="imbalanceBadge">불러오는 중…</div>
         </div>
 
@@ -640,7 +650,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
 </section>
 
 <!-- ============================================================
-     4-5. 갤러리
+     4-5. 갤러리 (교사 전용 "전체 내보내기" 버튼 제거됨 — teacher.html로 이관)
      ============================================================ -->
 <section class="page" id="page-gallery">
   <div class="container section">
@@ -649,14 +659,13 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
         <span class="eyebrow">학생 탐구 결과물</span>
         <h1 class="section-title" style="font-size:28px;">결과물 갤러리</h1>
       </div>
-      <button class="btn btn-secondary" id="btnExportAll">⬇ 전체 내보내기</button>
     </div>
     <div class="grid grid-3" id="galleryGrid"></div>
   </div>
 </section>
 
 <!-- ============================================================
-     4-6. 과제 제출 / 게시판
+     4-6. 과제 제출 / 게시판 (교사용 관리 카드 제거됨 — teacher.html로 이관)
      ============================================================ -->
 <section class="page" id="page-submit">
   <div class="container section">
@@ -696,22 +705,13 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
       </div>
 
       <div>
-        <div class="card" style="margin-bottom:16px;">
+        <div class="card">
           <b>📌 안내</b>
           <ul style="margin-top:10px;color:var(--gray-500);font-size:14px;">
-            <li>· 저장은 이 기기(브라우저) 단위입니다 — 다른 기기에서는 보이지 않습니다.</li>
-            <li>· 작성 중인 내용은 자동으로 임시저장되며, 새로고침해도 복구됩니다.</li>
+            <li>· 제출과 피드백은 실시간으로 저장되어, 다른 기기의 학생 화면에도 바로 보입니다.</li>
+            <li>· 이름은 선생님만 확인할 수 있으며, 갤러리·게시판에는 모둠명만 공개됩니다.</li>
+            <li>· 작성 중인 내용은 이 기기에 자동으로 임시저장되며, 새로고침해도 복구됩니다.</li>
           </ul>
-        </div>
-        <div class="card">
-          <b>👩‍🏫 교사용 관리</b>
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" id="btnExportJson">JSON 내보내기</button>
-            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-              JSON 가져오기<input type="file" id="btnImportJson" accept="application/json" class="visually-hidden">
-            </label>
-            <button class="btn btn-danger btn-sm" id="btnResetAll">전체 초기화</button>
-          </div>
         </div>
       </div>
     </div>
@@ -742,128 +742,19 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
 <!-- 토스트 -->
 <div class="toast-root" id="toastRoot"></div>
 
-<script>
+<script type="module">
 'use strict';
-/* ============================================================================
-   SITE_DATA — 교사가 수정할 값은 이 객체 안에서만 관리합니다.
-   ============================================================================ */
-const SITE_DATA = {
-  notices: [
-    { date: '2026-07-25', title: '2차시 탐구 활동을 시작합니다. 시뮬레이터를 먼저 살펴보세요!' },
-    { date: '2026-07-22', title: '모둠 편성표가 업데이트되었습니다 (1~5모둠, 총 25명).' },
-    { date: '2026-07-18', title: '정책 제안서·성찰일지는 이번 차시 정리 단계까지 제출해주세요.' },
-    { date: '2026-07-10', title: '2/4차시 「데이터 시뮬레이션 기반 인간의 활동과 지구온난화」 안내' }
-  ],
-  // YouTube 영상 ID 플레이스홀더. 실제 영상으로 교체하려면 videoId 값만 바꾸세요.
-  videos: {
-    disasterVideoId: 'dQw4w9WgXcQ', // TODO: 전 지구적 기상 재난 영상 ID로 교체
-    disasterVideoTitle: '전 지구적 기상 재난 영상 (플레이스홀더)'
-  },
-  groups: ['1모둠', '2모둠', '3모둠', '4모둠', '5모둠'],
-  terms: [
-    { term: '열수지 (Heat Budget)', def: '지구가 태양으로부터 받는 에너지와 우주로 내보내는 에너지의 균형 관계. 두 값이 같으면 기온이 일정하게 유지됩니다.' },
-    { term: '복사평형 (Radiative Equilibrium)', def: '흡수하는 태양복사 에너지와 방출하는 지구복사 에너지가 같아 온도가 더 이상 변하지 않는 상태.' },
-    { term: '온실효과 (Greenhouse Effect)', def: '대기 중 온실기체가 지표에서 방출된 적외선의 일부를 흡수했다가 다시 지표로 재복사하여 지표 온도를 높이는 현상.' },
-    { term: '알베도 (Albedo)', def: '지표나 대기가 받은 태양복사 에너지 중 반사시키는 비율. 눈·구름은 알베도가 높고, 숲·바다는 낮습니다.' },
-    { term: '복사강제력 (Radiative Forcing)', def: '온실기체 등의 변화로 인해 지구 에너지 균형이 얼마나 더해지거나 줄어드는지를 나타내는 값(W/m²).' },
-    { term: '기후민감도 (Climate Sensitivity)', def: '대기 중 CO₂ 농도가 2배가 되었을 때 지구 평균 기온이 얼마나 상승하는지를 나타내는 지표.' },
-    { term: '티핑포인트 (Tipping Point)', def: '작은 변화가 누적되다가 특정 임계점을 넘으면 되돌릴 수 없는 큰 변화로 이어지는 지점.' }
-  ],
-  links: [
-    { title: '기상청 기후정보포털', url: 'https://climate.go.kr' },
-    { title: 'IPCC (Intergovernmental Panel on Climate Change)', url: 'https://www.ipcc.ch' },
-    { title: 'NASA Climate Change', url: 'https://climate.nasa.gov' }
-  ]
-};
-
-/* ============================================================================
-   1. 기후 계산 엔진 (0차원 에너지 수지 모델) — 순수 함수
-   ============================================================================
-   plan.md §5-4의 물리식 구조를 그대로 따르되, 2100년 검증 기준(ΔT 2.5~3.5°C,
-   CO2 600~700ppm)을 충족하도록 일부 계수를 보정했습니다. (연도별 반복 계산)
-*/
-const CLIMATE = {
-  S0: 1361,            // 태양상수 (W/m²)
-  SIGMA: 5.67e-8,       // 스테판-볼츠만 상수
-  C0: 280,              // 산업화 이전 CO2 (ppm)
-  M0: 722,              // 산업화 이전 CH4 (ppb)
-  LAMBDA: 0.8,           // 기후민감도 파라미터 (K per W/m²)
-  PPM_PER_GTC: 1 / 2.13,
-  START_YEAR: 2025,
-  END_YEAR: 2100,
-  C_START: 425,          // 2025년 CO2 (ppm)
-  M_START: 1930,         // 2025년 CH4 (ppb)
-  DT_START: 1.3,         // 2025년 기온 상승 (산업화 이전 대비, °C)
-  // 보정 계수 (구조는 plan.md와 동일, 목표 범위 충족을 위해 수치만 조정)
-  BASE_EMISSION: 13.0,    // 기준 연간 CO2 배출량 (GtC/yr)
-  BASE_ABSORPTION: 0.42,  // 기준 자연 흡수율
-  BASE_CH4_EMISSION: 58,  // 기준 연간 CH4 배출 계수
-  CH4_DECAY: 0.03,        // CH4 자연 분해율
-  SEA_LEVEL_PER_C: 0.3    // 해수면 상승 근사식 (m per °C)
-};
-
-/**
- * 슬라이더 입력값을 받아 2025~2100년 연도별 시계열을 계산합니다.
- * @param {{fossil:number, forest:number, livestock:number, renewable:number, aerosol:number}} inputs
- *   fossil: 0~2 (배율, 1=100%) / forest: -0.5~0.5 / livestock: 0~2 / renewable: 0~1 / aerosol: 0~2
- */
-function runClimateSimulation(inputs){
-  const k = CLIMATE;
-  let C = k.C_START, M = k.M_START, dT = k.DT_START;
-  const alpha = 0.30 - 0.01 * inputs.forest; // forest: -0.5~0.5 (비율)
-  const series = [];
-  for(let year = k.START_YEAR; year <= k.END_YEAR; year++){
-    const emission = k.BASE_EMISSION * inputs.fossil * (1 - inputs.renewable * 0.8);
-    const absorption = k.BASE_ABSORPTION * (1 + inputs.forest * 0.5); // 숲이 늘면(forest>0) 흡수 증가
-    const F_CO2 = 5.35 * Math.log(C / k.C0);
-    const F_CH4 = 0.036 * (Math.sqrt(M) - Math.sqrt(k.M0));
-    const F_aero = -0.9 * inputs.aerosol;
-    const F_total = F_CO2 + F_CH4 + F_aero;
-    const dT_eq = k.LAMBDA * F_total;
-
-    const incoming = k.S0 / 4;
-    const reflected = incoming * alpha;
-    const absorbed = incoming * (1 - alpha);
-    const OLR = absorbed - F_total + dT / k.LAMBDA;
-    const imbalance = absorbed - OLR;
-
-    // 시각화 전용(§5-5① 화살표 5개 중 지표방출·대기재복사는 0차원 모델에 명시되지 않아
-    // 교육적 시각화를 위한 근사값을 사용합니다. OLR·에너지 불균형은 위 공식을 정확히 따릅니다.
-    const greenhouseStrength = clamp((F_total + 3) / 12, 0.08, 0.92);
-    const backRadiation = absorbed * greenhouseStrength;
-    const surfaceEmission = absorbed + backRadiation * 0.9;
-
-    series.push({
-      year, co2: C, ch4: M, tempAnomaly: dT, forcing: F_total,
-      incoming, reflected, absorbed, olr: OLR, imbalance,
-      backRadiation, surfaceEmission, alpha
-    });
-
-    C = C + emission * (1 - absorption) * k.PPM_PER_GTC;
-    M = M + (k.BASE_CH4_EMISSION * inputs.livestock - k.CH4_DECAY * M);
-    dT = dT + (dT_eq - dT) / 20;
-  }
-  return series;
-}
-
-function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
-
-function summarizeSeries(series){
-  const last = series[series.length - 1];
-  return {
-    tempAt2100: round1(last.tempAnomaly),
-    co2At2100: Math.round(last.co2),
-    imbalance: round2(last.imbalance),
-    seaLevel: round2(last.tempAnomaly * CLIMATE.SEA_LEVEL_PER_C)
-  };
-}
-function round1(n){ return Math.round(n * 10) / 10; }
-function round2(n){ return Math.round(n * 100) / 100; }
+import {
+  SITE_DATA, CLIMATE, runClimateSimulation, summarizeSeries, clamp,
+  SLIDERS, SLIDERS_ADVANCED, ALL_SLIDERS, PRESETS, COMPARE_COLORS,
+  LS_KEYS, lsGet, lsSet, genId, escapeHtml, showToast, downloadBlob,
+  addSubmission, addFeedback, subscribeBoard, subscribeFeedback
+} from './common.js';
 
 /* -- 계산식 정합성 자체 점검 (콘솔) : 기본값 기준 2100년 ΔT 2.5~3.5°C / CO2 600~700ppm -- */
 (function selfCheck(){
   try{
-    const s = runClimateSimulation({ fossil:1, forest:0, livestock:1, renewable:0.2, aerosol:1 });
+    const s = runClimateSimulation({ fossil:1, forest:0, livestock:1, renewable:0.2, aerosol:1, fertilizer:1, halogen:1, ozone:1 });
     const sum = summarizeSeries(s);
     console.log('[기후모델 자체검증] 기본값 2100년 예측:', sum);
     console.assert(sum.tempAt2100 >= 2.5 && sum.tempAt2100 <= 3.5, '⚠️ 기온 상승이 목표 범위(2.5~3.5°C)를 벗어났습니다:', sum.tempAt2100);
@@ -872,41 +763,30 @@ function round2(n){ return Math.round(n * 100) / 100; }
 })();
 
 /* ============================================================================
-   2. 전역 상태 & 라우팅
+   1. 전역 상태 & 라우팅
    ============================================================================ */
 const state = {
   page: 'home',
   guideTab: 'intro',
   chartTab: 'temp',
-  inputs: { fossil: 1, forest: 0, livestock: 1, renewable: 0.2, aerosol: 1 },
+  inputs: { fossil: 1, forest: 0, livestock: 1, renewable: 0.2, aerosol: 1, fertilizer: 1, halogen: 1, ozone: 1 },
+  showAdvanced: false,
   activePreset: 'trend',
   series: null,
   scrubYear: 2100,
-  compareIds: [] // 그래프에 겹쳐 표시할 저장 시나리오 id (최대 3)
+  compareIds: [], // 그래프에 겹쳐 표시할 저장 시나리오 id (최대 3)
+  boardCache: [],    // Firestore submissions_board 실시간 캐시 (실명 없음)
+  feedbackCache: [], // Firestore feedback 실시간 캐시
+  openModalId: null  // 현재 열려있는 상세 모달의 제출물 id (실시간 갱신용)
 };
-
-const SLIDERS = [
-  { key:'fossil', label:'화석연료 사용량 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'화석연료를 태우면 CO₂가 배출되어 대기 중 온실기체 농도가 높아지고, 온실효과가 강화됩니다.' },
-  { key:'forest', label:'산림 면적 변화', min:-50, max:50, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'숲은 CO₂를 흡수합니다. 숲이 줄면 흡수량이 줄어 CO₂가 더 빨리 쌓이고, 지표의 알베도(반사율)도 달라집니다.' },
-  { key:'livestock', label:'축산·농업 규모 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'가축의 소화 과정과 논농사 등에서 강력한 온실기체인 메탄(CH₄)이 배출됩니다.' },
-  { key:'renewable', label:'재생에너지 전환율', min:0, max:100, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'화석연료 대신 재생에너지를 쓰면 같은 활동을 해도 CO₂ 배출이 줄어듭니다.' },
-  { key:'aerosol', label:'대기 중 미세먼지(에어로졸)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'에어로졸은 햇빛을 반사·산란시켜 지구를 식히는 음(-)의 복사강제력으로 작용합니다.' }
-];
-
-const PRESETS = [
-  { id:'trend', label:'현재 추세 유지', values:{ fossil:100, forest:0, livestock:100, renewable:20, aerosol:100 } },
-  { id:'mitigate', label:'적극적 감축', values:{ fossil:30, forest:30, livestock:50, renewable:80, aerosol:60 } },
-  { id:'reckless', label:'무분별한 개발', values:{ fossil:180, forest:-40, livestock:180, renewable:5, aerosol:150 } },
-  { id:'custom', label:'직접 조작', values:null }
-];
-
-const COMPARE_COLORS = ['#1D4ED8', '#DC2626', '#0EA5E9'];
 
 function normalizedInputs(){
   const raw = state.inputs;
-  return { fossil: raw.fossil, forest: raw.forest, livestock: raw.livestock, renewable: raw.renewable, aerosol: raw.aerosol };
+  return {
+    fossil: raw.fossil, forest: raw.forest, livestock: raw.livestock, renewable: raw.renewable, aerosol: raw.aerosol,
+    fertilizer: raw.fertilizer, halogen: raw.halogen, ozone: raw.ozone
+  };
 }
-
 function recompute(){
   state.series = runClimateSimulation(normalizedInputs());
 }
@@ -954,48 +834,8 @@ function closeMobileNav(){
 document.querySelectorAll('.nav-mobile-panel a').forEach(a=>a.addEventListener('click', closeMobileNav));
 
 /* ============================================================================
-   3. localStorage 유틸
+   2. 모달 (showToast/escapeHtml/downloadBlob/genId/lsGet/lsSet은 common.js에서 가져옴)
    ============================================================================ */
-const LS_KEYS = {
-  submissions: 'climate_submissions_v1',
-  scenarios: 'climate_scenarios_v1',
-  feedback: 'climate_feedback_v1',
-  draft: 'climate_draft_v1',
-  progress: 'climate_progress_v1'
-};
-function lsGet(key, fallback){
-  try{
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  }catch(e){
-    console.error('localStorage 읽기 실패', key, e);
-    return fallback;
-  }
-}
-function lsSet(key, value){
-  try{
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  }catch(e){
-    console.error('localStorage 저장 실패', key, e);
-    showToast('저장에 실패했습니다. 저장 공간이 부족하거나 시크릿 모드일 수 있어요.');
-    return false;
-  }
-}
-function genId(prefix){ return prefix + '_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
-
-/* ============================================================================
-   4. 토스트 / 모달
-   ============================================================================ */
-function showToast(msg){
-  const root = document.getElementById('toastRoot');
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = msg;
-  root.appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 300); }, 2200);
-}
-
 const modalOverlay = document.getElementById('modalOverlay');
 const modalContent = document.getElementById('modalContent');
 function openModal(html){
@@ -1006,6 +846,7 @@ function openModal(html){
 function closeModal(){
   modalOverlay.classList.remove('open');
   modalContent.innerHTML = '';
+  state.openModalId = null;
 }
 document.getElementById('modalClose').addEventListener('click', closeModal);
 modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
@@ -1016,7 +857,7 @@ document.addEventListener('keydown', (e)=>{
 });
 
 /* ============================================================================
-   5. 메인 페이지 렌더링
+   3. 메인 페이지 렌더링
    ============================================================================ */
 function renderHome(){
   const noticeList = document.getElementById('noticeList');
@@ -1043,14 +884,8 @@ function renderHome(){
   `).join('');
 }
 
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
 /* ============================================================================
-   6. 탐구 안내 페이지
+   4. 탐구 안내 페이지
    ============================================================================ */
 const GUIDE_STAGES = ['intro','explore','apply','wrap'];
 function renderGuideTab(){
@@ -1108,11 +943,10 @@ function bindAccordions(container){
 }
 
 /* ============================================================================
-   7. 시뮬레이터 — 슬라이더 UI
+   5. 시뮬레이터 — 슬라이더 UI
    ============================================================================ */
-function buildSliders(){
-  const container = document.getElementById('sliderContainer');
-  container.innerHTML = SLIDERS.map(s=>`
+function sliderGroupHtml(s){
+  return `
     <div class="slider-group">
       <div class="slider-label">
         <span>
@@ -1126,24 +960,51 @@ function buildSliders(){
       <input type="range" id="slider-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" aria-label="${s.label}">
       <div class="slider-range-caption"><span>${s.min}${s.unit}</span><span>${s.max}${s.unit}</span></div>
     </div>
-  `).join('');
-
-  SLIDERS.forEach(s=>{
-    const el = document.getElementById('slider-' + s.key);
-    el.value = s.fromValue(state.inputs[s.key]);
+  `;
+}
+function bindSlider(s){
+  const el = document.getElementById('slider-' + s.key);
+  el.value = s.fromValue(state.inputs[s.key]);
+  updateSliderValueLabel(s);
+  el.addEventListener('input', ()=>{
+    state.inputs[s.key] = s.toValue(Number(el.value));
+    state.activePreset = 'custom';
     updateSliderValueLabel(s);
-    el.addEventListener('input', ()=>{
-      state.inputs[s.key] = s.toValue(Number(el.value));
-      state.activePreset = 'custom';
-      updateSliderValueLabel(s);
-      highlightPreset();
-      scheduleSimUpdate();
-    });
+    highlightPreset();
+    scheduleSimUpdate();
   });
+}
+function buildSliders(){
+  const container = document.getElementById('sliderContainer');
+  container.innerHTML = SLIDERS.map(sliderGroupHtml).join('');
+  SLIDERS.forEach(bindSlider);
+
+  const advContainer = document.getElementById('advancedSliderContainer');
+  advContainer.innerHTML = SLIDERS_ADVANCED.map(sliderGroupHtml).join('');
+  SLIDERS_ADVANCED.forEach(bindSlider);
+
+  const toggleBtn = document.getElementById('btnToggleAdvanced');
+  const applyAdvancedVisibility = ()=>{
+    advContainer.hidden = !state.showAdvanced;
+    toggleBtn.setAttribute('aria-expanded', String(state.showAdvanced));
+    toggleBtn.textContent = (state.showAdvanced ? '🔬 고급 변수 숨기기' : '🔬 고급 변수 보기') + ' (N₂O·할로겐·오존, IPCC AR6 대응)';
+  };
+  toggleBtn.addEventListener('click', ()=>{
+    state.showAdvanced = !state.showAdvanced;
+    applyAdvancedVisibility();
+  });
+  applyAdvancedVisibility();
 }
 function updateSliderValueLabel(s){
   const raw = Number(document.getElementById('slider-' + s.key).value);
   document.getElementById('val-' + s.key).textContent = raw + s.unit;
+}
+function applyInputsToSliders(){
+  ALL_SLIDERS.forEach(s=>{
+    const el = document.getElementById('slider-' + s.key);
+    el.value = s.fromValue(state.inputs[s.key]);
+    updateSliderValueLabel(s);
+  });
 }
 
 function buildPresets(){
@@ -1158,13 +1019,10 @@ function buildPresets(){
       state.inputs = {
         fossil: preset.values.fossil/100, forest: preset.values.forest/100,
         livestock: preset.values.livestock/100, renewable: preset.values.renewable/100,
-        aerosol: preset.values.aerosol/100
+        aerosol: preset.values.aerosol/100, fertilizer: preset.values.fertilizer/100,
+        halogen: preset.values.halogen/100, ozone: preset.values.ozone/100
       };
-      SLIDERS.forEach(s=>{
-        const el = document.getElementById('slider-' + s.key);
-        el.value = s.fromValue(state.inputs[s.key]);
-        updateSliderValueLabel(s);
-      });
+      applyInputsToSliders();
     }
     highlightPreset();
     scheduleSimUpdate();
@@ -1178,12 +1036,12 @@ function highlightPreset(){
 document.getElementById('btnReset').addEventListener('click', ()=>{
   state.activePreset = 'trend';
   const trend = PRESETS.find(p=>p.id==='trend').values;
-  state.inputs = { fossil: trend.fossil/100, forest: trend.forest/100, livestock: trend.livestock/100, renewable: trend.renewable/100, aerosol: trend.aerosol/100 };
-  SLIDERS.forEach(s=>{
-    const el = document.getElementById('slider-' + s.key);
-    el.value = s.fromValue(state.inputs[s.key]);
-    updateSliderValueLabel(s);
-  });
+  state.inputs = {
+    fossil: trend.fossil/100, forest: trend.forest/100, livestock: trend.livestock/100,
+    renewable: trend.renewable/100, aerosol: trend.aerosol/100,
+    fertilizer: trend.fertilizer/100, halogen: trend.halogen/100, ozone: trend.ozone/100
+  };
+  applyInputsToSliders();
   highlightPreset();
   scheduleSimUpdate();
   showToast('초기값으로 되돌렸습니다.');
@@ -1202,7 +1060,7 @@ function scheduleSimUpdate(){
 }
 
 /* ============================================================================
-   8. 열수지 SVG 다이어그램
+   6. 열수지 SVG 다이어그램
    ============================================================================ */
 const heatSvg = document.getElementById('heatSvg');
 const yearScrub = document.getElementById('yearScrub');
@@ -1218,49 +1076,130 @@ function getScrubRow(){
   return state.series[idx];
 }
 
-function arrowWidth(value, scale){
-  return clamp(Math.abs(value) / scale, 1.5, 26);
+const ARROW_RANGE = {
+  incoming:        [335, 345],
+  reflectSurface:  [14, 20],
+  reflectAtm:      [84, 86],
+  absorbAtm:       [50, 84],
+  absorbSurface:   [152, 186],
+  surfaceEmission: [280, 445],
+  backRadiation:   [48, 225],
+  atmEmission:     [168, 217],
+  atmWindow:       [25, 65]
+};
+function arrowVisual(kind, value){
+  const MIN_W = 2, MAX_W = 22, GAMMA = 0.6;
+  const [lo, hi] = ARROW_RANGE[kind];
+  const frac = clamp((Math.abs(value) - lo) / (hi - lo), 0, 1);
+  const shaped = Math.pow(frac, GAMMA);
+  return { width: MIN_W + (MAX_W - MIN_W) * shaped, shaped };
 }
+
+function arrowMark(x, yFrom, yTo, color, opacity, width, dashed){
+  const dir = yTo > yFrom ? 1 : -1;
+  const totalLen = Math.abs(yTo - yFrom);
+  const headLenCap = Math.max(6, Math.min(20, totalLen * 0.7));
+  const headLen = clamp(width * 1.3, 6, headLenCap);
+  const headW = clamp(width * 1.9, 13, 26);
+  const shaftEndY = yTo - dir * headLen;
+  const dashAttr = dashed ? 'stroke-dasharray="5,3"' : '';
+  return `
+    <line x1="${x}" y1="${yFrom}" x2="${x}" y2="${shaftEndY}" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${Math.max(width, 2)}" stroke-linecap="butt" ${dashAttr}/>
+    <polygon points="${x - headW/2},${shaftEndY} ${x + headW/2},${shaftEndY} ${x},${yTo}" fill="${color}" fill-opacity="${opacity}"/>
+  `;
+}
+
+function arrowLabel(x, y, name, value, color, anchor){
+  return `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" font-size="9.5" font-weight="800"
+    paint-order="stroke fill" stroke="#fff" stroke-width="3" stroke-linejoin="round" fill="${color}">${name} ${Math.round(value)}</text>`;
+}
+
+const DIAG = {
+  spaceY: 10,
+  atmTopY: 26,
+  atmMidY: 86,
+  atmBottomY: 146,
+  surfaceY: 168,
+  cols: {
+    reflectSurface:24, reflectAtm:70, incoming:118, absorbAtm:166, absorbSurface:212,
+    surfaceEmission:260, backRadiation:308, atmEmission:356, atmWindow:406
+  }
+};
 
 function renderHeatDiagram(){
   const row = getScrubRow();
   if(!row){ return; }
-  const scale = 14; // W/m² -> px 굵기 변환 스케일
 
-  const wIncoming = arrowWidth(row.incoming, scale);
-  const wReflect = arrowWidth(row.reflected, scale);
-  const wSurface = arrowWidth(row.surfaceEmission, scale);
-  const wBack = arrowWidth(row.backRadiation, scale);
-  const wOlr = arrowWidth(row.olr, scale);
-  const atmOpacity = clamp(0.12 + (row.co2 - 280) / 900, 0.12, 0.65);
+  const v = {
+    incoming: arrowVisual('incoming', row.incoming),
+    reflectSurface: arrowVisual('reflectSurface', row.reflectSurface),
+    reflectAtm: arrowVisual('reflectAtm', row.reflectAtm),
+    absorbAtm: arrowVisual('absorbAtm', row.absorbAtm),
+    absorbSurface: arrowVisual('absorbSurface', row.absorbSurface),
+    surfaceEmission: arrowVisual('surfaceEmission', row.surfaceEmission),
+    backRadiation: arrowVisual('backRadiation', row.backRadiation),
+    atmEmission: arrowVisual('atmEmission', row.atmEmission),
+    atmWindow: arrowVisual('atmWindow', row.atmWindow)
+  };
+  const op = shaped => (0.55 + 0.45 * shaped).toFixed(2);
+  const atmOpacity = clamp(0.10 + (row.co2 - 280) / 950, 0.10, 0.55);
+  const d = DIAG;
+
+  const cool = '#0369A1', amber = '#B45309', red = '#B91C1C';
 
   heatSvg.innerHTML = `
-    <defs>
-      <marker id="arrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--sun)"/></marker>
-      <marker id="arrC" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--cool)"/></marker>
-      <marker id="arrR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--warm)"/></marker>
-    </defs>
-    <text x="200" y="16" text-anchor="middle" font-size="11" fill="#787774">우주</text>
-    <rect x="0" y="60" width="400" height="60" fill="#3B82F6" opacity="${atmOpacity}"></rect>
-    <text x="200" y="94" text-anchor="middle" font-size="11" fill="#1D4ED8" font-weight="700">대기 (온실기체)</text>
-    <rect x="0" y="150" width="400" height="30" fill="#B45309" opacity=".18"></rect>
-    <text x="200" y="204" text-anchor="middle" font-size="11" fill="#787774">지표</text>
+    <text x="220" y="15" text-anchor="middle" font-size="10.5" fill="#787774" font-weight="600">우주 (space)</text>
+    <rect x="0" y="${d.atmTopY}" width="440" height="${d.atmBottomY - d.atmTopY}" fill="#3B82F6" opacity="${atmOpacity}"></rect>
+    <text x="12" y="${d.atmTopY + 16}" font-size="10.5" fill="#1D4ED8" font-weight="700">대기 (온실기체·구름)</text>
+    <rect x="0" y="${d.atmBottomY}" width="440" height="${d.surfaceY - d.atmBottomY + 12}" fill="#B45309" opacity=".16"></rect>
+    <text x="220" y="200" text-anchor="middle" font-size="10.5" fill="#787774" font-weight="600">지표 (surface)</text>
 
-    <line x1="110" y1="20" x2="110" y2="150" stroke="var(--sun)" stroke-width="${wIncoming}" marker-end="url(#arrY)"/>
-    <text x="70" y="40" font-size="10" fill="#B45309">입사 태양복사</text>
+    ${arrowMark(d.cols.reflectSurface, d.surfaceY, d.spaceY, 'var(--cool)', op(v.reflectSurface.shaped), v.reflectSurface.width)}
+    ${arrowLabel(d.cols.reflectSurface, d.spaceY + 12, '지표반사', row.reflectSurface, cool)}
 
-    <line x1="150" y1="150" x2="150" y2="20" stroke="var(--cool)" stroke-width="${wReflect}" marker-end="url(#arrC)"/>
-    <text x="130" y="14" font-size="10" fill="#0369A1">반사</text>
+    ${arrowMark(d.cols.reflectAtm, d.atmTopY, d.spaceY, 'var(--cool)', op(v.reflectAtm.shaped), v.reflectAtm.width)}
+    ${arrowLabel(d.cols.reflectAtm, d.spaceY + 12, '대기반사', row.reflectAtm, cool)}
 
-    <line x1="200" y1="150" x2="200" y2="60" stroke="var(--warm)" stroke-width="${wSurface}" marker-end="url(#arrR)"/>
-    <text x="205" y="130" font-size="10" fill="#B91C1C">지표 방출</text>
+    ${arrowMark(d.cols.incoming, d.spaceY, d.surfaceY, 'var(--sun)', 1, v.incoming.width)}
+    ${arrowLabel(d.cols.incoming, d.spaceY + 12, '태양복사', row.incoming, amber)}
 
-    <line x1="240" y1="60" x2="240" y2="150" stroke="var(--warm)" stroke-width="${wBack}" marker-end="url(#arrR)"/>
-    <text x="245" y="80" font-size="10" fill="#B91C1C">대기 재복사</text>
+    ${arrowMark(d.cols.absorbAtm, d.atmTopY, d.atmMidY, 'var(--warm-mid)', op(v.absorbAtm.shaped), v.absorbAtm.width)}
+    ${arrowLabel(d.cols.absorbAtm, d.atmTopY - 6, '대기흡수', row.absorbAtm, amber)}
 
-    <line x1="290" y1="60" x2="290" y2="20" stroke="var(--warm)" stroke-width="${wOlr}" marker-end="url(#arrR)"/>
-    <text x="270" y="14" font-size="10" fill="#B91C1C">OLR(우주 방출)</text>
+    ${arrowMark(d.cols.absorbSurface, d.atmMidY, d.surfaceY, 'var(--warm-mid)', op(v.absorbSurface.shaped), v.absorbSurface.width)}
+    ${arrowLabel(d.cols.absorbSurface, d.atmMidY + 14, '지표흡수', row.absorbSurface, amber)}
+
+    ${arrowMark(d.cols.surfaceEmission, d.surfaceY, d.atmMidY, 'var(--warm)', op(v.surfaceEmission.shaped), v.surfaceEmission.width)}
+    ${arrowLabel(d.cols.surfaceEmission, d.atmMidY - 6, '지표방출', row.surfaceEmission, red)}
+
+    ${arrowMark(d.cols.backRadiation, d.atmMidY, d.surfaceY, 'var(--warm)', op(v.backRadiation.shaped * 0.85), v.backRadiation.width)}
+    ${arrowLabel(d.cols.backRadiation, d.atmMidY + 12, '재복사', row.backRadiation, red)}
+
+    ${arrowMark(d.cols.atmEmission, d.atmMidY, d.spaceY, 'var(--warm)', op(v.atmEmission.shaped), v.atmEmission.width)}
+    ${arrowLabel(d.cols.atmEmission, d.atmMidY - 6, '대기방출', row.atmEmission, red)}
+
+    ${arrowMark(d.cols.atmWindow, d.surfaceY, d.spaceY, 'var(--warm)', op(v.atmWindow.shaped * 0.7), v.atmWindow.width, true)}
+    ${arrowLabel(d.cols.atmWindow, d.spaceY + 12, '대기창', row.atmWindow, red)}
   `;
+
+  const legend = [
+    { color:'var(--sun)', name:'태양복사(입사)', value: row.incoming },
+    { color:'var(--cool)', name:'지표반사', value: row.reflectSurface },
+    { color:'var(--cool)', name:'대기반사', value: row.reflectAtm },
+    { color:'var(--warm-mid)', name:'대기흡수', value: row.absorbAtm },
+    { color:'var(--warm-mid)', name:'지표흡수', value: row.absorbSurface },
+    { color:'var(--warm)', name:'지표방출', value: row.surfaceEmission, op:.95 },
+    { color:'var(--warm)', name:'대기 재복사', value: row.backRadiation, op:.75 },
+    { color:'var(--warm)', name:'대기방출(우주로)', value: row.atmEmission, op:.9 },
+    { color:'var(--warm)', name:'대기창(지표→우주 직접)', value: row.atmWindow, op:.6 }
+  ];
+  document.getElementById('diagramLegend').innerHTML = legend.map(l=>`
+    <div class="dl-item">
+      <span class="sw" style="background:${l.color};opacity:${l.op ?? 1}"></span>
+      <span class="dl-name">${l.name}</span>
+      <span class="dl-val">${Math.round(l.value)} W/m²</span>
+    </div>
+  `).join('');
 
   const badge = document.getElementById('imbalanceBadge');
   const sign = row.imbalance >= 0 ? '+' : '';
@@ -1270,7 +1209,7 @@ function renderHeatDiagram(){
 }
 
 /* ============================================================================
-   9. canvas 시계열 그래프
+   7. canvas 시계열 그래프
    ============================================================================ */
 const simCanvas = document.getElementById('simCanvas');
 const ctx = simCanvas.getContext('2d');
@@ -1315,7 +1254,6 @@ function drawChart(){
   const def = CHART_DEFS[state.chartTab];
   const pad = { l:44, r:14, t:14, b:26 };
 
-  // 격자 + y축 라벨
   ctx.strokeStyle = '#E9E9E7'; ctx.fillStyle = '#787774'; ctx.font = '11px Pretendard, sans-serif';
   const steps = 5;
   for(let i=0;i<=steps;i++){
@@ -1324,13 +1262,11 @@ function drawChart(){
     ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
     ctx.fillText(fmtAxis(v, state.chartTab), 4, y+4);
   }
-  // x축 연도 라벨
   [2025,2040,2055,2070,2085,2100].forEach(yr=>{
     const [x] = chartXY(yr, def.min, def, w, h, pad);
     ctx.fillText(String(yr), x-14, h-8);
   });
 
-  // 기준선
   (def.refs||[]).forEach(r=>{
     const [,y0] = chartXY(2025, r.v, def, w, h, pad);
     ctx.save();
@@ -1341,7 +1277,6 @@ function drawChart(){
     ctx.restore();
   });
 
-  // SSP 참고선 (기온 탭만)
   if(def.ssp){
     Object.entries(def.ssp).forEach(([name, pts])=>{
       ctx.save();
@@ -1355,7 +1290,6 @@ function drawChart(){
     });
   }
 
-  // 비교 시나리오 오버레이
   const scenarios = lsGet(LS_KEYS.scenarios, []);
   state.compareIds.forEach((id, i)=>{
     const scn = scenarios.find(s=>s.id===id);
@@ -1371,7 +1305,6 @@ function drawChart(){
     ctx.stroke(); ctx.restore();
   });
 
-  // 현재 시나리오 라인
   ctx.strokeStyle = def.color; ctx.lineWidth = 3;
   ctx.beginPath();
   state.series.forEach((row, idx)=>{
@@ -1380,7 +1313,6 @@ function drawChart(){
   });
   ctx.stroke();
 
-  // 스크럽 연도 표시
   const [sx] = chartXY(state.scrubYear, def.min, def, w, h, pad);
   ctx.save();
   ctx.strokeStyle = '#1D4ED8'; ctx.setLineDash([3,3]);
@@ -1428,7 +1360,7 @@ simCanvas.addEventListener('touchend', ()=>chartTooltip.style.display='none');
 window.addEventListener('resize', ()=>{ if(state.page==='simulator') drawChart(); });
 
 /* ============================================================================
-   10. 지표 카드
+   8. 지표 카드
    ============================================================================ */
 function renderMetricCards(){
   const sum = summarizeSeries(state.series);
@@ -1454,7 +1386,7 @@ function renderSimulatorResults(){
 }
 
 /* ============================================================================
-   11. 시나리오 저장 / 비교
+   9. 시나리오 저장 / 비교 (기기 로컬 — "내 시나리오" 이력)
    ============================================================================ */
 document.getElementById('btnSaveScenario').addEventListener('click', ()=>{
   const name = prompt('시나리오 이름을 입력하세요 (예: 3모둠 감축안)');
@@ -1524,7 +1456,7 @@ function renderScenarioList(){
 }
 
 /* ============================================================================
-   12. 학습 자료실
+   10. 학습 자료실
    ============================================================================ */
 function renderResources(){
   document.getElementById('videoEmbed').innerHTML = `
@@ -1565,17 +1497,9 @@ function buildPolicyTemplate(){
 function buildReflectionTemplate(){
   return `[성찰일지 양식]\n\n이름:\n\n1. 오늘 탐구를 통해 새롭게 알게 된 점\n\n2. 세계시민으로서 내가 실천할 수 있는 것\n\n3. 더 궁금한 점\n`;
 }
-function downloadBlob(content, filename){
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
 
 /* ============================================================================
-   13. 제출 폼 / 임시저장
+   11. 제출 폼 / 임시저장 (Firestore board+private 동시 저장, §3-1)
    ============================================================================ */
 const fGroup = document.getElementById('fGroup');
 const fAuthor = document.getElementById('fAuthor');
@@ -1623,49 +1547,56 @@ function loadDraft(){
   updateTypeHint();
 }
 
-document.getElementById('submitForm').addEventListener('submit', (e)=>{
+document.getElementById('submitForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
   if(!fAuthor.value.trim() || !fContent.value.trim()){
     showToast('이름과 내용을 입력해주세요.');
     return;
   }
-  const submission = {
-    id: genId('sub'),
-    group: fGroup.value,
-    author: fAuthor.value.trim(),
-    type: fType.value,
-    content: fContent.value.trim(),
-    scenarioId: fScenario.value || null,
-    createdAt: new Date().toISOString()
-  };
-  const list = lsGet(LS_KEYS.submissions, []);
-  list.unshift(submission);
-  if(lsSet(LS_KEYS.submissions, list)){
+  let scenarioSnapshot = null;
+  if(fScenario.value){
+    const scn = lsGet(LS_KEYS.scenarios, []).find(s=>s.id === fScenario.value);
+    if(scn) scenarioSnapshot = { name: scn.name, inputs: scn.inputs, results: scn.results };
+  }
+  const submitBtn = e.target.querySelector('button[type=submit]');
+  submitBtn.disabled = true;
+  try{
+    await addSubmission({
+      group: fGroup.value,
+      author: fAuthor.value.trim(),
+      type: fType.value,
+      content: fContent.value.trim(),
+      scenarioSnapshot
+    });
     showToast('제출이 완료되었습니다!');
     fContent.value = ''; fAuthor.value = '';
     lsSet(LS_KEYS.draft, null);
-    renderSubmitBoard();
+  }catch(err){
+    // addSubmission 내부에서 이미 오류 토스트를 표시합니다.
+  }finally{
+    submitBtn.disabled = false;
   }
 });
 
 /* ============================================================================
-   14. 갤러리 / 게시판 / 피드백
+   12. 갤러리 / 게시판 / 피드백 (Firestore 실시간 구독, 실명 노출 없음)
    ============================================================================ */
 function typeLabel(t){ return t === 'policy' ? '정책 제안서' : '성찰일지'; }
-function fmtDate(iso){
-  const d = new Date(iso);
+function fmtDate(ts){
+  if(!ts || typeof ts.toDate !== 'function') return '방금 전';
+  const d = ts.toDate();
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
-function scenarioSummaryHtml(scenarioId){
-  if(!scenarioId) return '';
-  const scn = lsGet(LS_KEYS.scenarios, []).find(s=>s.id===scenarioId);
-  if(!scn) return '';
-  return `<div class="g-scenario">📎 ${escapeHtml(scn.name)} — 2100년 +${scn.results.tempAt2100}°C / ${scn.results.co2At2100}ppm</div>`;
+function scenarioSnapshotHtml(snap){
+  if(!snap) return '';
+  const name = snap.name ? escapeHtml(snap.name) + ' — ' : '';
+  return `<div class="g-scenario">📎 ${name}2100년 +${snap.results.tempAt2100}°C / ${snap.results.co2At2100}ppm</div>`;
 }
 
 function renderGallery(){
-  const list = lsGet(LS_KEYS.submissions, []);
+  const list = state.boardCache;
   const grid = document.getElementById('galleryGrid');
+  if(!grid) return;
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">📭 아직 제출된 결과물이 없습니다.<br><a href="#submit">지금 제출하러 가기 →</a></div>`;
     return;
@@ -1677,8 +1608,8 @@ function renderGallery(){
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
       </div>
       <div class="g-preview">${escapeHtml(s.content)}</div>
-      ${scenarioSummaryHtml(s.scenarioId)}
-      <div class="g-time">${escapeHtml(s.author)} · ${fmtDate(s.createdAt)}</div>
+      ${scenarioSnapshotHtml(s.scenarioSnapshot)}
+      <div class="g-time">${fmtDate(s.createdAt)}</div>
     </div>
   `).join('');
   grid.querySelectorAll('.gallery-card').forEach(card=>{
@@ -1687,13 +1618,14 @@ function renderGallery(){
 }
 
 function renderSubmitBoard(){
-  const list = lsGet(LS_KEYS.submissions, []);
+  const list = state.boardCache;
   const grid = document.getElementById('submitBoardGrid');
+  if(!grid) return;
   if(list.length === 0){
     grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">아직 제출물이 없습니다.</div>`;
     return;
   }
-  const feedbacks = lsGet(LS_KEYS.feedback, []);
+  const feedbacks = state.feedbackCache;
   grid.innerHTML = list.map(s=>{
     const count = feedbacks.filter(f=>f.submissionId===s.id).length;
     return `
@@ -1703,7 +1635,7 @@ function renderSubmitBoard(){
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
       </div>
       <div class="g-preview">${escapeHtml(s.content)}</div>
-      <div class="g-time">${escapeHtml(s.author)} · 💬 피드백 ${count}개</div>
+      <div class="g-time">💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
     </div>`;
   }).join('');
   grid.querySelectorAll('.gallery-card').forEach(card=>{
@@ -1714,15 +1646,16 @@ function renderSubmitBoard(){
 const FEEDBACK_TAGS = ['근거가 명확해요', '실천 가능해요', '더 설명이 필요해요'];
 
 function openSubmissionModal(id){
-  const sub = lsGet(LS_KEYS.submissions, []).find(s=>s.id===id);
+  const sub = state.boardCache.find(s=>s.id===id);
   if(!sub) return;
-  const feedbacks = lsGet(LS_KEYS.feedback, []).filter(f=>f.submissionId===id);
+  state.openModalId = id;
+  const feedbacks = state.feedbackCache.filter(f=>f.submissionId===id);
   openModal(`
     <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
-    <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)} · ${escapeHtml(sub.author)}</h2>
+    <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)}</h2>
     <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
     <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
-    ${scenarioSummaryHtml(sub.scenarioId)}
+    ${scenarioSnapshotHtml(sub.scenarioSnapshot)}
     <hr class="sep">
     <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">상호 피드백</h3>
     <div id="modalFeedbackList">${feedbacks.length? feedbacks.map(fbHtml).join('') : '<p style="color:var(--gray-500);font-size:13.5px;">아직 피드백이 없습니다.</p>'}</div>
@@ -1742,70 +1675,34 @@ function openSubmissionModal(id){
       if(selectedTags.has(btn.dataset.tag)) selectedTags.delete(btn.dataset.tag); else selectedTags.add(btn.dataset.tag);
     });
   });
-  document.getElementById('fbSubmit').addEventListener('click', ()=>{
+  document.getElementById('fbSubmit').addEventListener('click', async ()=>{
     const content = document.getElementById('fbContent').value.trim();
     if(!content){ showToast('피드백 내용을 입력해주세요.'); return; }
-    const fb = {
-      id: genId('fb'), submissionId: id, group: document.getElementById('fbGroup').value,
-      tags: Array.from(selectedTags), content, createdAt: new Date().toISOString()
-    };
-    const all = lsGet(LS_KEYS.feedback, []);
-    all.unshift(fb);
-    if(lsSet(LS_KEYS.feedback, all)){
+    const btn = document.getElementById('fbSubmit');
+    btn.disabled = true;
+    try{
+      await addFeedback({
+        submissionId: id, group: document.getElementById('fbGroup').value,
+        tags: Array.from(selectedTags), content
+      });
       showToast('피드백이 등록되었습니다.');
-      openSubmissionModal(id);
-      renderSubmitBoard();
+      if(state.openModalId === id) openSubmissionModal(id);
+    }catch(err){
+      // addFeedback 내부에서 이미 오류 토스트를 표시합니다.
+    }finally{
+      btn.disabled = false;
     }
   });
 }
 function fbHtml(f){
   return `<div class="feedback-item">
-    <div class="f-head"><span>${escapeHtml(f.group)}</span>${f.tags.map(t=>`<span class="badge">${t}</span>`).join('')}</div>
+    <div class="f-head"><span>${escapeHtml(f.group)}</span>${(f.tags||[]).map(t=>`<span class="badge">${escapeHtml(t)}</span>`).join('')}</div>
     <p style="font-size:14px;">${escapeHtml(f.content)}</p>
   </div>`;
 }
 
-/* -------------------- 갤러리/게시판 전체 내보내기 & 초기화 -------------------- */
-document.getElementById('btnExportAll').addEventListener('click', exportAllData);
-document.getElementById('btnExportJson').addEventListener('click', exportAllData);
-function exportAllData(){
-  const data = {
-    submissions: lsGet(LS_KEYS.submissions, []),
-    scenarios: lsGet(LS_KEYS.scenarios, []),
-    feedback: lsGet(LS_KEYS.feedback, []),
-    exportedAt: new Date().toISOString()
-  };
-  downloadBlob(JSON.stringify(data, null, 2), `기후탐구_전체데이터_${Date.now()}.json`);
-  showToast('내보내기가 완료되었습니다.');
-}
-document.getElementById('btnImportJson').addEventListener('change', (e)=>{
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    try{
-      const data = JSON.parse(reader.result);
-      if(data.submissions) lsSet(LS_KEYS.submissions, data.submissions);
-      if(data.scenarios) lsSet(LS_KEYS.scenarios, data.scenarios);
-      if(data.feedback) lsSet(LS_KEYS.feedback, data.feedback);
-      showToast('가져오기가 완료되었습니다.');
-      renderGallery(); renderSubmitBoard(); renderScenarioList(); renderScenarioSelectOptions();
-    }catch(err){
-      showToast('JSON 파일을 읽을 수 없습니다.');
-    }
-  };
-  reader.readAsText(file);
-});
-document.getElementById('btnResetAll').addEventListener('click', ()=>{
-  if(!confirm('제출물·시나리오·피드백을 모두 삭제합니다. 계속할까요?')) return;
-  [LS_KEYS.submissions, LS_KEYS.scenarios, LS_KEYS.feedback, LS_KEYS.draft].forEach(k=>localStorage.removeItem(k));
-  state.compareIds = [];
-  showToast('모든 데이터가 초기화되었습니다.');
-  renderGallery(); renderSubmitBoard(); renderScenarioList(); renderScenarioSelectOptions();
-});
-
 /* ============================================================================
-   15. 초기화
+   13. 초기화
    ============================================================================ */
 function init(){
   renderHome();
@@ -1823,6 +1720,19 @@ function init(){
   if(savedProgress && savedProgress.stage && !parseHash().sub){
     state.guideTab = savedProgress.stage;
   }
+
+  // Firestore 실시간 구독 시작 (로그인 불필요 — 공개 컬렉션만 구독)
+  subscribeBoard((docs)=>{
+    state.boardCache = docs;
+    if(state.page === 'gallery') renderGallery();
+    if(state.page === 'submit') renderSubmitBoard();
+    if(state.openModalId) openSubmissionModal(state.openModalId);
+  });
+  subscribeFeedback((docs)=>{
+    state.feedbackCache = docs;
+    if(state.page === 'submit') renderSubmitBoard();
+    if(state.openModalId) openSubmissionModal(state.openModalId);
+  });
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
