@@ -77,8 +77,7 @@ service cloud.firestore {
       allow update, delete: if isTeacher();
     }
 
-    // 상호 피드백 — 작성자가 모둠명뿐이라 실명 이슈는 없지만, 사이트 전체 로그인 방침에 따라
-    // 승인된 학생/교사만 열람·작성할 수 있습니다.
+    // 상호 피드백(공개) — 실명 없음(모둠명만). 승인된 학생/교사만 열람·작성할 수 있습니다.
     match /feedback/{id} {
       allow read: if isApprovedOrTeacher();
       allow create: if isApprovedStudent()
@@ -86,6 +85,19 @@ service cloud.firestore {
                     && request.resource.data.content is string
                     && request.resource.data.content.size() > 0
                     && request.resource.data.content.size() < 1000;
+      allow update, delete: if isTeacher();
+    }
+
+    // 상호 피드백(작성자 실명 포함) — 제출물의 submissions_private와 동일한 방식으로, 도용
+    // 방지·책무성 확인용으로 작성자 실명을 기록하되 교사만 열람할 수 있습니다(동료 학생에게는
+    // 공개하지 않음 — feedback 컬렉션만 열람).
+    match /feedback_private/{id} {
+      allow create: if isApprovedStudent()
+                    && request.resource.data.keys().hasAll(['submissionId','group','author','content','createdAt'])
+                    && request.resource.data.author is string
+                    && request.resource.data.author.size() > 0
+                    && request.resource.data.content.size() < 1000;
+      allow read: if isTeacher();
       allow update, delete: if isTeacher();
     }
 

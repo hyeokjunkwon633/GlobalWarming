@@ -808,6 +808,11 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
         <h1 class="section-title" style="font-size:28px;">결과물 갤러리</h1>
       </div>
     </div>
+    <div class="tabs" id="galleryTabs" role="tablist" style="margin-bottom:14px;">
+      <button class="tab-btn active" role="tab" data-gallery-type="">전체</button>
+      <button class="tab-btn" role="tab" data-gallery-type="policy">정책 제안서</button>
+      <button class="tab-btn" role="tab" data-gallery-type="reflection">성찰일지</button>
+    </div>
     <div class="grid grid-3" id="galleryGrid"></div>
   </div>
 </section>
@@ -839,10 +844,6 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
               <option value="reflection">성찰일지</option>
             </select>
             <div class="form-hint" id="typeHint"></div>
-          </div>
-          <div class="form-row">
-            <label for="fScenario">시뮬레이션 결과 첨부 (선택)</label>
-            <select id="fScenario"><option value="">첨부 안 함</option></select>
           </div>
           <div class="form-row">
             <label for="fContent">내용</label>
@@ -928,9 +929,11 @@ const state = {
   series: null,
   scrubYear: 2100,
   compareIds: [], // 그래프에 겹쳐 표시할 저장 시나리오 id (최대 3)
+  galleryType: '',   // 갤러리 탭 필터: ''(전체) | 'policy' | 'reflection'
   boardCache: [],    // Firestore submissions_board 실시간 캐시 (실명 없음)
   feedbackCache: [], // Firestore feedback 실시간 캐시
-  openModalId: null  // 현재 열려있는 상세 모달의 제출물 id (실시간 갱신용)
+  openModalId: null, // 현재 열려있는 상세 모달의 제출물 id (실시간 갱신용)
+  myEnrollment: null // 로그인한 학생 본인의 참여 신청 정보(이름·모둠) — 피드백 작성자 고정용
 };
 
 function normalizedInputs(){
@@ -1712,7 +1715,6 @@ document.getElementById('btnSaveScenario').addEventListener('click', ()=>{
   if(lsSet(LS_KEYS.scenarios, list)){
     showToast('시나리오가 저장되었습니다.');
     renderScenarioList();
-    renderScenarioSelectOptions();
   }
 });
 
@@ -1757,7 +1759,6 @@ function renderScenarioList(){
       lsSet(LS_KEYS.scenarios, list2);
       state.compareIds = state.compareIds.filter(x=>x!==id);
       renderScenarioList();
-      renderScenarioSelectOptions();
       drawChart();
     });
   });
@@ -1814,7 +1815,6 @@ function buildReflectionTemplate(){
 const fGroup = document.getElementById('fGroup');
 const fAuthor = document.getElementById('fAuthor');
 const fType = document.getElementById('fType');
-const fScenario = document.getElementById('fScenario');
 const fContent = document.getElementById('fContent');
 const typeHint = document.getElementById('typeHint');
 
@@ -1829,7 +1829,6 @@ function initSubmitForm(enrollment){
     fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
     fGroup.disabled = false;
   }
-  renderScenarioSelectOptions();
   updateTypeHint();
   loadDraft(enrollment);
   if(enrollment && enrollment.displayName){
@@ -1838,10 +1837,6 @@ function initSubmitForm(enrollment){
     fAuthor.readOnly = true;
     fAuthor.title = 'Google 로그인으로 확인된 이름입니다.';
   }
-}
-function renderScenarioSelectOptions(){
-  const list = lsGet(LS_KEYS.scenarios, []);
-  fScenario.innerHTML = `<option value="">첨부 안 함</option>` + list.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} (2100년 +${s.results.tempAt2100}°C)</option>`).join('');
 }
 function updateTypeHint(){
   typeHint.textContent = fType.value === 'policy'
@@ -1856,16 +1851,15 @@ function scheduleDraftSave(){
   draftTimer = setTimeout(()=>{
     lsSet(LS_KEYS.draft, {
       group: fGroup.value, author: fAuthor.value, type: fType.value,
-      scenarioId: fScenario.value, content: fContent.value
+      content: fContent.value
     });
   }, 400);
 }
-[fGroup, fAuthor, fType, fScenario, fContent].forEach(el=>el.addEventListener('input', scheduleDraftSave));
+[fGroup, fAuthor, fType, fContent].forEach(el=>el.addEventListener('input', scheduleDraftSave));
 function loadDraft(enrollment){
   const draft = lsGet(LS_KEYS.draft, null);
   if(draft){
     fType.value = draft.type || 'policy';
-    fScenario.value = draft.scenarioId || '';
     fContent.value = draft.content || '';
     // 모둠은 등록된 모둠이 있으면 항상 그 값으로 고정하고, 없을 때만 임시저장된 값을 씁니다.
     fGroup.value = (enrollment && enrollment.group) || draft.group || SITE_DATA.groups[0];
@@ -1881,11 +1875,6 @@ document.getElementById('submitForm').addEventListener('submit', async (e)=>{
     showToast('이름과 내용을 입력해주세요.');
     return;
   }
-  let scenarioSnapshot = null;
-  if(fScenario.value){
-    const scn = lsGet(LS_KEYS.scenarios, []).find(s=>s.id === fScenario.value);
-    if(scn) scenarioSnapshot = { name: scn.name, inputs: scn.inputs, results: scn.results };
-  }
   const submitBtn = e.target.querySelector('button[type=submit]');
   submitBtn.disabled = true;
   try{
@@ -1893,8 +1882,7 @@ document.getElementById('submitForm').addEventListener('submit', async (e)=>{
       group: fGroup.value,
       author: fAuthor.value.trim(),
       type: fType.value,
-      content: fContent.value.trim(),
-      scenarioSnapshot
+      content: fContent.value.trim()
     });
     showToast('제출이 완료되었습니다!');
     fContent.value = ''; fAuthor.value = '';
@@ -1922,11 +1910,13 @@ function scenarioSnapshotHtml(snap){
 }
 
 function renderGallery(){
-  const list = state.boardCache;
+  const list = state.galleryType ? state.boardCache.filter(s=>s.type===state.galleryType) : state.boardCache;
   const grid = document.getElementById('galleryGrid');
   if(!grid) return;
   if(list.length === 0){
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">📭 아직 제출된 결과물이 없습니다.<br><a href="#submit">지금 제출하러 가기 →</a></div>`;
+    grid.innerHTML = state.boardCache.length === 0
+      ? `<div class="empty-state" style="grid-column:1/-1;">📭 아직 제출된 결과물이 없습니다.<br><a href="#submit">지금 제출하러 가기 →</a></div>`
+      : `<div class="empty-state" style="grid-column:1/-1;">📭 이 유형의 결과물이 아직 없습니다.</div>`;
     return;
   }
   grid.innerHTML = list.map(s=>`
@@ -1944,6 +1934,13 @@ function renderGallery(){
     card.addEventListener('click', ()=>openSubmissionModal(card.dataset.id));
   });
 }
+document.getElementById('galleryTabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  state.galleryType = btn.dataset.galleryType;
+  document.querySelectorAll('#galleryTabs .tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
+  renderGallery();
+});
 
 function renderSubmitBoard(){
   const list = state.boardCache;
@@ -1988,13 +1985,31 @@ function openSubmissionModal(id){
     <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">상호 피드백</h3>
     <div id="modalFeedbackList">${feedbacks.length? feedbacks.map(fbHtml).join('') : '<p style="color:var(--gray-500);font-size:13.5px;">아직 피드백이 없습니다.</p>'}</div>
     <hr class="sep">
+    <div class="form-row"><label>작성자 (Google 로그인으로 확인됨)</label>
+      <input type="text" id="fbAuthor" readonly>
+    </div>
     <div class="form-row"><label>작성 모둠</label>
-      <select id="fbGroup">${SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('')}</select>
+      <select id="fbGroup"></select>
     </div>
     <div class="tag-choice" id="fbTags">${FEEDBACK_TAGS.map(t=>`<button type="button" data-tag="${t}">${t}</button>`).join('')}</div>
     <div class="form-row"><textarea id="fbContent" placeholder="따뜻하고 구체적인 피드백을 남겨주세요"></textarea></div>
     <button class="btn btn-primary" id="fbSubmit" style="width:100%;">피드백 남기기</button>
   `);
+
+  // 작성자 이름·모둠은 제출 폼과 동일하게 Google 로그인/참여 신청 정보로 고정합니다(도용 방지).
+  const myEnrollment = state.myEnrollment;
+  const fbAuthorEl = document.getElementById('fbAuthor');
+  const fbGroupEl = document.getElementById('fbGroup');
+  fbAuthorEl.value = (myEnrollment && myEnrollment.displayName) || '';
+  fbAuthorEl.title = 'Google 로그인으로 확인된 이름입니다.';
+  if(myEnrollment && myEnrollment.group){
+    fbGroupEl.innerHTML = `<option value="${myEnrollment.group}">${myEnrollment.group}</option>`;
+    fbGroupEl.value = myEnrollment.group;
+    fbGroupEl.disabled = true;
+    fbGroupEl.title = '참여 신청 시 등록된 모둠으로 고정되어 있습니다.';
+  }else{
+    fbGroupEl.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  }
 
   const selectedTags = new Set();
   document.getElementById('fbTags').querySelectorAll('button').forEach(btn=>{
@@ -2010,7 +2025,7 @@ function openSubmissionModal(id){
     btn.disabled = true;
     try{
       await addFeedback({
-        submissionId: id, group: document.getElementById('fbGroup').value,
+        submissionId: id, group: fbGroupEl.value, author: fbAuthorEl.value,
         tags: Array.from(selectedTags), content
       });
       showToast('피드백이 등록되었습니다.');
@@ -2136,6 +2151,7 @@ onAuthChanged((user)=>{
   }
   document.getElementById('applyName').value = user.displayName || '';
   unsubEnrollment = subscribeMyEnrollment(user.uid, (enrollment)=>{
+    state.myEnrollment = enrollment;
     if(!enrollment){
       showGate('apply');
       return;

@@ -13,8 +13,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getAnalytics, isSupported as analyticsIsSupported } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
 import {
-  getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot,
-  serverTimestamp, query, orderBy, getDocs, writeBatch
+  getFirestore, collection, doc, setDoc, updateDoc, onSnapshot,
+  serverTimestamp, query, where, orderBy, getDocs, writeBatch
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
@@ -427,13 +427,16 @@ export function downloadBlob(content, filename, mime){
    컬렉션 구조 (§4, §6 참고):
    - submissions_board   : 실명 없음, 학생 자유 열람/구독 (index.html)
    - submissions_private : 실명 포함 전체, 교사 로그인 후에만 열람 가능 (teacher.html)
-   - feedback            : 모둠명 단위라 실명 없음, 공개 열람
-   같은 제출 1건 = board/private 두 컬렉션에 같은 문서 id로 동시 기록합니다.
+   - feedback            : 실명 없음(모둠명만), 승인된 학생·교사 공개 열람 (index.html 갤러리)
+   - feedback_private     : 작성자 실명 포함, 교사 로그인 후에만 열람 가능 (teacher.html)
+   같은 제출/피드백 1건 = board/private(또는 feedback/feedback_private) 두 컬렉션에
+   같은 문서 id로 동시 기록·삭제합니다.
    ---------------------------------------------------------------------------- */
 const COL = {
   board: 'submissions_board',
   private: 'submissions_private',
-  feedback: 'feedback'
+  feedback: 'feedback',
+  feedbackPrivate: 'feedback_private'
 };
 
 function friendlyFirestoreError(e){
@@ -470,14 +473,39 @@ export async function addSubmission(data){
 }
 
 /**
- * 피드백 1건을 feedback 컬렉션에 기록합니다(작성자는 모둠명뿐이라 실명 이슈 없음).
+ * 제출물 삭제 (교사 전용). board+private 두 컬렉션과, 그 제출물에 달린 피드백
+ * (feedback + feedback_private, 고아 데이터 방지)까지 함께 지웁니다.
  */
-export async function addFeedback({ submissionId, group, tags, content }){
-  const id = genId('fb');
+export async function deleteSubmission(id){
   try{
-    await setDoc(doc(db, COL.feedback, id), {
-      submissionId, group, tags: tags || [], content, createdAt: serverTimestamp()
-    });
+    const batch = writeBatch(db);
+    batch.delete(doc(db, COL.board, id));
+    batch.delete(doc(db, COL.private, id));
+    const fbSnap = await getDocs(query(collection(db, COL.feedback), where('submissionId', '==', id)));
+    fbSnap.forEach(d => batch.delete(d.ref));
+    const fbpSnap = await getDocs(query(collection(db, COL.feedbackPrivate), where('submissionId', '==', id)));
+    fbpSnap.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  }catch(e){
+    showToast(friendlyFirestoreError(e));
+    throw e;
+  }
+}
+
+/**
+ * 피드백 1건을 두 컬렉션에 동시 기록합니다(제출물의 board/private 분리와 동일한 방식).
+ * - feedback         : 실명 없음. 승인된 학생·교사 누구나 열람 가능(동료 피드백 게시판, 기존과 동일하게 익명 유지).
+ * - feedback_private : 작성자 실명 포함. 교사만 열람 가능(도용 방지·책무성 확인용).
+ * @param {{submissionId:string, group:string, author:string, tags:string[], content:string}} data
+ */
+export async function addFeedback({ submissionId, group, author, tags, content }){
+  const id = genId('fb');
+  const base = { submissionId, group, tags: tags || [], content, createdAt: serverTimestamp() };
+  try{
+    const batch = writeBatch(db);
+    batch.set(doc(db, COL.feedback, id), base);
+    batch.set(doc(db, COL.feedbackPrivate, id), { ...base, author: author || '' });
+    await batch.commit();
     return id;
   }catch(e){
     showToast(friendlyFirestoreError(e));
@@ -509,16 +537,25 @@ export function subscribePrivateSubmissions(cb){
   return onSnapshot(q, snap => cb(sortByCreatedAtDesc(snapToArray(snap))), (e)=>showToast(friendlyFirestoreError(e)));
 }
 
-/** 상호 피드백 실시간 구독 (공개). */
+/** 상호 피드백 실시간 구독 (공개, 실명 없음). */
 export function subscribeFeedback(cb){
   const q = query(collection(db, COL.feedback));
   return onSnapshot(q, snap => cb(sortByCreatedAtDesc(snapToArray(snap))), (e)=>showToast(friendlyFirestoreError(e)));
 }
 
-/** 피드백 삭제 (교사 모더레이션용, 로그인 상태에서만 규칙상 허용됨). */
+/** 피드백 작성자(실명) 실시간 구독. 교사 로그인 상태에서만 규칙상 허용됨(teacher.html 전용). */
+export function subscribeFeedbackPrivate(cb){
+  const q = query(collection(db, COL.feedbackPrivate));
+  return onSnapshot(q, snap => cb(sortByCreatedAtDesc(snapToArray(snap))), (e)=>showToast(friendlyFirestoreError(e)));
+}
+
+/** 피드백 삭제 (교사 모더레이션용). 공개본(feedback)과 실명본(feedback_private)을 함께 지웁니다. */
 export async function deleteFeedbackDoc(id){
   try{
-    await deleteDoc(doc(db, COL.feedback, id));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, COL.feedback, id));
+    batch.delete(doc(db, COL.feedbackPrivate, id));
+    await batch.commit();
   }catch(e){
     showToast(friendlyFirestoreError(e));
     throw e;
@@ -554,10 +591,10 @@ export function exportSubmissionsCsv(privateSubmissions){
   downloadBlob(csv, `기후탐구_제출물_${Date.now()}.csv`, 'text/csv');
 }
 
-/** 전체 초기화 — submissions_board + submissions_private + feedback 문서를 일괄 삭제합니다. */
+/** 전체 초기화 — submissions_board/private + feedback/feedback_private 문서를 일괄 삭제합니다. */
 export async function resetAllRemoteData(){
   try{
-    for(const name of [COL.board, COL.private, COL.feedback]){
+    for(const name of [COL.board, COL.private, COL.feedback, COL.feedbackPrivate]){
       const snap = await getDocs(collection(db, name));
       if(snap.empty) continue;
       // Firestore batch는 최대 500건까지만 지원하므로 500개 단위로 끊어 처리합니다.
