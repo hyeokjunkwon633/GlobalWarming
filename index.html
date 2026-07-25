@@ -235,6 +235,7 @@ hr.sep{border:none;border-top:1px solid var(--gray-200);margin:32px 0;}
 @media (max-width:640px){ .obs-result-grid{grid-template-columns:1fr;} }
 .obs-stat-box{border:1px solid var(--gray-200);border-radius:8px;padding:16px;}
 .obs-r-value{font-size:28px;font-weight:800;color:var(--blue-700);margin:6px 0 10px;}
+#corrCanvas{width:100%;height:320px;display:block;}
 
 /* ============================================================
    3. 시뮬레이터
@@ -354,8 +355,6 @@ input[type=range]::-moz-range-thumb{
 .gallery-card .g-preview{color:var(--gray-500);font-size:14px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .gallery-card .g-scenario{font-size:12.5px;background:var(--blue-50);border-radius:6px;padding:8px;color:var(--blue-700);}
 .gallery-card .g-time{font-size:12px;color:var(--gray-500);margin-top:8px;}
-.gallery-card .g-thumb{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;margin-bottom:10px;background:var(--gray-200);}
-.g-image-badge{font-size:12px;color:var(--blue-700);}
 .empty-state{text-align:center;padding:60px 20px;color:var(--gray-500);}
 
 /* ============================================================
@@ -369,10 +368,6 @@ input[type=range]::-moz-range-thumb{
 }
 .form-row textarea{min-height:140px;resize:vertical;line-height:1.6;}
 .form-hint{font-size:13px;color:var(--blue-700);background:var(--blue-50);padding:8px 10px;border-radius:6px;margin-top:6px;}
-.form-row input[type=file]{width:100%;font-size:13.5px;padding:8px 0;}
-.image-preview{display:flex;align-items:center;gap:12px;margin-top:10px;}
-.image-preview img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--gray-200);}
-.modal-image{width:100%;border-radius:8px;margin-bottom:14px;display:block;}
 .sticky-note{background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:12px 14px;font-size:13.5px;margin-bottom:20px;}
 .feedback-item{border-top:1px solid var(--gray-200);padding:12px 0;}
 .feedback-item .f-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700;}
@@ -768,15 +763,6 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
             <label for="fContent">내용</label>
             <textarea id="fContent" required placeholder="내용을 입력하세요..."></textarea>
           </div>
-          <div class="form-row">
-            <label for="fImage">이미지 첨부 (선택, 5MB 이하)</label>
-            <input type="file" id="fImage" accept="image/*">
-            <div class="form-hint">사진·스캔한 활동지 등을 첨부할 수 있어요. 이미지는 임시저장되지 않습니다.</div>
-            <div class="image-preview" id="imagePreview" hidden>
-              <img id="imagePreviewImg" alt="첨부 이미지 미리보기">
-              <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveImage">✕ 제거</button>
-            </div>
-          </div>
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">제출하기</button>
         </form>
       </div>
@@ -827,8 +813,7 @@ import {
   LS_KEYS, lsGet, lsSet, genId, escapeHtml, showToast, downloadBlob,
   addSubmission, addFeedback, subscribeBoard, subscribeFeedback,
   CO2_BACKUP, TEMP_BACKUP, buildCo2BackupCsv, buildTempBackupCsv,
-  parseCo2Csv, parseTempCsv, matchByYear, pearsonR,
-  uploadSubmissionImage, IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_ACCEPT
+  parseCo2Csv, parseTempCsv, matchByYear, pearsonR
 } from './common.js';
 
 /* -- 계산식 정합성 자체 점검 (콘솔) : 기본값 기준 2100년 ΔT 2.5~3.5°C / CO2 600~700ppm -- */
@@ -1093,7 +1078,7 @@ function drawCorrScatter(pairs){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
 
-  const pad = { l:46, r:14, t:14, b:32 };
+  const pad = { l:50, r:14, t:26, b:40 };
   const xs = pairs.map(p=>p.co2), ys = pairs.map(p=>p.temp);
   const xMin = Math.min(...xs), xMax = Math.max(...xs);
   const yMin = Math.min(...ys), yMax = Math.max(...ys);
@@ -1102,7 +1087,7 @@ function drawCorrScatter(pairs){
   const toX = v => pad.l + (v-x0)/(x1-x0) * (w-pad.l-pad.r);
   const toY = v => h - pad.b - (v-y0)/(y1-y0) * (h-pad.t-pad.b);
 
-  // 격자 + 축 라벨
+  // 격자 + 축 라벨 (제목은 격자 영역과 겹치지 않도록 위/아래 여백에 별도로 배치)
   ctx.strokeStyle = '#E9E9E7'; ctx.fillStyle = '#787774'; ctx.font = '11px Pretendard, sans-serif';
   for(let i=0;i<=4;i++){
     const yv = y0 + (y1-y0)*i/4;
@@ -1113,10 +1098,11 @@ function drawCorrScatter(pairs){
   for(let i=0;i<=4;i++){
     const xv = x0 + (x1-x0)*i/4;
     const xx = toX(xv);
-    ctx.fillText(Math.round(xv), xx-10, h-10);
+    ctx.fillText(Math.round(xv), xx-14, h-pad.b+16);
   }
-  ctx.fillText('CO₂ (ppm) →', w-pad.r-70, h-2);
-  ctx.save(); ctx.translate(12, pad.t+8); ctx.fillText('↑ 기온편차(°C)', 0, 0); ctx.restore();
+  const xLabel = 'CO₂ (ppm) →';
+  ctx.fillText(xLabel, pad.l + (w-pad.l-pad.r)/2 - ctx.measureText(xLabel).width/2, h-6);
+  ctx.fillText('기온편차(°C) ↑', 4, 14);
 
   // 최소제곱 추세선
   const n = pairs.length;
@@ -1742,50 +1728,13 @@ const fAuthor = document.getElementById('fAuthor');
 const fType = document.getElementById('fType');
 const fScenario = document.getElementById('fScenario');
 const fContent = document.getElementById('fContent');
-const fImage = document.getElementById('fImage');
 const typeHint = document.getElementById('typeHint');
-const imagePreview = document.getElementById('imagePreview');
-const imagePreviewImg = document.getElementById('imagePreviewImg');
 
 function initSubmitForm(){
   fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
   renderScenarioSelectOptions();
   updateTypeHint();
   loadDraft();
-  initImageAttachment();
-}
-
-let selectedImagePreviewUrl = null;
-function initImageAttachment(){
-  fImage.addEventListener('change', ()=>{
-    const file = fImage.files[0];
-    if(!file) { clearImagePreview(); return; }
-    if(!file.type.startsWith('image/')){
-      showToast('이미지 파일만 첨부할 수 있어요.');
-      fImage.value = '';
-      clearImagePreview();
-      return;
-    }
-    if(file.size > IMAGE_UPLOAD_MAX_BYTES){
-      showToast('이미지 용량은 5MB 이하여야 해요.');
-      fImage.value = '';
-      clearImagePreview();
-      return;
-    }
-    if(selectedImagePreviewUrl) URL.revokeObjectURL(selectedImagePreviewUrl);
-    selectedImagePreviewUrl = URL.createObjectURL(file);
-    imagePreviewImg.src = selectedImagePreviewUrl;
-    imagePreview.hidden = false;
-  });
-  document.getElementById('btnRemoveImage').addEventListener('click', ()=>{
-    fImage.value = '';
-    clearImagePreview();
-  });
-}
-function clearImagePreview(){
-  if(selectedImagePreviewUrl){ URL.revokeObjectURL(selectedImagePreviewUrl); selectedImagePreviewUrl = null; }
-  imagePreviewImg.src = '';
-  imagePreview.hidden = true;
 }
 function renderScenarioSelectOptions(){
   const list = lsGet(LS_KEYS.scenarios, []);
@@ -1833,34 +1782,21 @@ document.getElementById('submitForm').addEventListener('submit', async (e)=>{
   }
   const submitBtn = e.target.querySelector('button[type=submit]');
   submitBtn.disabled = true;
-  const originalBtnText = submitBtn.textContent;
   try{
-    const id = genId('sub');
-    let imageUrl = null;
-    const imageFile = fImage.files[0];
-    if(imageFile){
-      submitBtn.textContent = '이미지 업로드 중…';
-      imageUrl = await uploadSubmissionImage(id, imageFile);
-    }
-    submitBtn.textContent = '제출 중…';
     await addSubmission({
-      id,
       group: fGroup.value,
       author: fAuthor.value.trim(),
       type: fType.value,
       content: fContent.value.trim(),
-      scenarioSnapshot,
-      imageUrl
+      scenarioSnapshot
     });
     showToast('제출이 완료되었습니다!');
-    fContent.value = ''; fAuthor.value = ''; fImage.value = '';
-    clearImagePreview();
+    fContent.value = ''; fAuthor.value = '';
     lsSet(LS_KEYS.draft, null);
   }catch(err){
-    // addSubmission/uploadSubmissionImage 내부에서 이미 오류 토스트를 표시합니다.
+    // addSubmission 내부에서 이미 오류 토스트를 표시합니다.
   }finally{
     submitBtn.disabled = false;
-    submitBtn.textContent = originalBtnText;
   }
 });
 
@@ -1878,10 +1814,6 @@ function scenarioSnapshotHtml(snap){
   const name = snap.name ? escapeHtml(snap.name) + ' — ' : '';
   return `<div class="g-scenario">📎 ${name}2100년 +${snap.results.tempAt2100}°C / ${snap.results.co2At2100}ppm</div>`;
 }
-function galleryThumbHtml(s){
-  if(!s.imageUrl) return '';
-  return `<img class="g-thumb" src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.group)} 제출 첨부 이미지" loading="lazy">`;
-}
 
 function renderGallery(){
   const list = state.boardCache;
@@ -1893,7 +1825,6 @@ function renderGallery(){
   }
   grid.innerHTML = list.map(s=>`
     <div class="card card-hover gallery-card" data-id="${s.id}">
-      ${galleryThumbHtml(s)}
       <div class="g-head">
         <b>${escapeHtml(s.group)}</b>
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
@@ -1919,7 +1850,6 @@ function renderSubmitBoard(){
   const feedbacks = state.feedbackCache;
   grid.innerHTML = list.map(s=>{
     const count = feedbacks.filter(f=>f.submissionId===s.id).length;
-    const imgTag = s.imageUrl ? '<span class="g-image-badge">📷 이미지 · </span>' : '';
     return `
     <div class="card card-hover gallery-card" data-id="${s.id}">
       <div class="g-head">
@@ -1927,7 +1857,7 @@ function renderSubmitBoard(){
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
       </div>
       <div class="g-preview">${escapeHtml(s.content)}</div>
-      <div class="g-time">${imgTag}💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
+      <div class="g-time">💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
     </div>`;
   }).join('');
   grid.querySelectorAll('.gallery-card').forEach(card=>{
@@ -1946,7 +1876,6 @@ function openSubmissionModal(id){
     <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
     <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)}</h2>
     <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
-    ${sub.imageUrl ? `<img class="modal-image" src="${escapeHtml(sub.imageUrl)}" alt="${escapeHtml(sub.group)} 제출 첨부 이미지">` : ''}
     <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
     ${scenarioSnapshotHtml(sub.scenarioSnapshot)}
     <hr class="sep">
