@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>데이터로 확인하는 우리의 미래 | 지구온난화와 인간의 선택</title>
+<meta name="description" content="고등학교 통합과학 탐구 수업용 기후 시뮬레이터 및 활동 홈페이지">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+/* ============================================================
+   0. CSS 변수 (§3 디자인 명세)
+   ============================================================ */
+:root{
+  --blue-700:#1D4ED8;
+  --blue-500:#3B82F6;
+  --blue-100:#DBEAFE;
+  --blue-50:#EFF6FF;
+  --gray-900:#191919;
+  --gray-500:#787774;
+  --gray-200:#E9E9E7;
+  --bg:#FFFFFF;
+  --warm:#DC2626;
+  --warm-mid:#F59E0B;
+  --cool:#0EA5E9;
+  --sun:#FBBF24;
+  --radius:8px;
+  --nav-h:60px;
+  --container-w:1120px;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:16px;
+  line-height:1.7;
+  color:var(--gray-900);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0;}
+ul,ol{padding:0;list-style:none;}
+button{font-family:inherit;cursor:pointer;}
+a{color:var(--blue-700);text-decoration:none;}
+a:hover{text-decoration:underline;}
+img,svg{max-width:100%;display:block;}
+button,input,textarea,select{font-size:16px;}
+:focus-visible{outline:2px solid var(--blue-500);outline-offset:2px;}
+
+.container{max-width:var(--container-w);margin:0 auto;padding:0 20px;}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+/* ============================================================
+   1. 내비게이션
+   ============================================================ */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--gray-200);
+  z-index:1000;
+}
+.nav .container{height:100%;display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{font-weight:800;font-size:17px;color:var(--gray-900);white-space:nowrap;}
+.nav-brand span{color:var(--blue-700);}
+.nav-links{display:flex;gap:4px;list-style:none;padding:0;margin:0;}
+.nav-links a{
+  display:flex;align-items:center;height:44px;padding:0 12px;
+  color:var(--gray-500);font-weight:600;font-size:14.5px;border-radius:6px;
+  transition:background .15s,color .15s;
+}
+.nav-links a:hover{background:var(--blue-50);color:var(--blue-700);text-decoration:none;}
+.nav-links a.active{color:var(--blue-700);background:var(--blue-50);}
+.nav-toggle{
+  display:none;width:44px;height:44px;align-items:center;justify-content:center;
+  background:none;border:none;border-radius:6px;
+}
+.nav-toggle:hover{background:var(--blue-50);}
+.nav-toggle svg{width:22px;height:22px;}
+.nav-mobile-panel{
+  display:none;position:fixed;top:var(--nav-h);left:0;right:0;bottom:0;
+  background:#fff;z-index:999;overflow-y:auto;padding:12px 20px 40px;
+}
+.nav-mobile-panel.open{display:block;}
+.nav-mobile-panel a{
+  display:flex;align-items:center;min-height:52px;font-size:17px;font-weight:600;
+  color:var(--gray-900);border-bottom:1px solid var(--gray-200);
+}
+.nav-mobile-panel a.active{color:var(--blue-700);}
+
+@media (max-width:900px){
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+}
+
+/* ============================================================
+   2. 공용 레이아웃 유틸
+   ============================================================ */
+.page{display:none;padding-top:var(--nav-h);min-height:100vh;}
+.page.active{display:block;}
+.section{padding:48px 0;}
+.section-tight{padding:28px 0;}
+.section-title{font-size:26px;font-weight:800;margin-bottom:8px;}
+.section-desc{color:var(--gray-500);margin-bottom:24px;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;
+  color:var(--blue-700);background:var(--blue-100);padding:4px 10px;border-radius:99px;
+  margin-bottom:12px;
+}
+
+.grid{display:grid;gap:16px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-5{grid-template-columns:repeat(5,1fr);}
+@media (max-width:900px){
+  .grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr;}
+}
+@media (min-width:901px) and (max-width:1180px){
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .grid-5{grid-template-columns:repeat(3,1fr);}
+}
+
+.card{
+  border:1px solid var(--gray-200);border-radius:var(--radius);
+  background:#fff;padding:20px;
+}
+.card-hover{transition:border-color .15s,transform .15s;}
+.card-hover:hover{border-color:var(--blue-500);transform:translateY(-2px);}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 20px;border-radius:8px;font-weight:700;font-size:15px;
+  border:1px solid transparent;transition:background .15s,border-color .15s,color .15s;
+}
+.btn:hover{text-decoration:none;}
+.btn-primary{background:var(--blue-700);color:#fff;}
+.btn-primary:hover{background:#1a43b8;}
+.btn-secondary{background:#fff;color:var(--blue-700);border-color:var(--blue-500);}
+.btn-secondary:hover{background:var(--blue-50);}
+.btn-ghost{background:transparent;color:var(--gray-500);border-color:var(--gray-200);}
+.btn-ghost:hover{background:var(--blue-50);color:var(--blue-700);}
+.btn-danger{background:#fff;color:var(--warm);border-color:var(--warm);}
+.btn-danger:hover{background:#fef2f2;}
+.btn-lg{min-height:56px;padding:0 28px;font-size:17px;}
+.btn-sm{min-height:44px;padding:0 14px;font-size:13.5px;}
+.btn[disabled]{opacity:.45;cursor:not-allowed;}
+
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:700;background:var(--blue-100);color:var(--blue-700);}
+.badge-warm{background:#FEE2E2;color:var(--warm);}
+.badge-mid{background:#FEF3C7;color:#B45309;}
+.badge-cool{background:#E0F2FE;color:#0369A1;}
+.badge-gray{background:var(--gray-200);color:var(--gray-500);}
+
+hr.sep{border:none;border-top:1px solid var(--gray-200);margin:32px 0;}
+
+/* 탭 UI */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--gray-200);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:0 0 auto;min-height:44px;padding:0 16px;background:none;border:none;
+  font-weight:700;color:var(--gray-500);border-bottom:2px solid transparent;white-space:nowrap;
+}
+.tab-btn.active{color:var(--blue-700);border-color:var(--blue-500);}
+.tab-panel{display:none;padding-top:20px;animation:fadein .2s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadein{from{opacity:0;}to{opacity:1;}}
+
+/* 아코디언 */
+.accordion-item{border:1px solid var(--gray-200);border-radius:var(--radius);margin-bottom:8px;overflow:hidden;}
+.accordion-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  min-height:52px;padding:0 16px;background:#fff;border:none;font-weight:700;text-align:left;
+}
+.accordion-head:hover{background:var(--blue-50);}
+.accordion-icon{transition:transform .2s;color:var(--blue-500);}
+.accordion-item.open .accordion-icon{transform:rotate(180deg);}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .2s ease;padding:0 16px;}
+.accordion-item.open .accordion-body{padding:0 16px 16px;}
+
+/* 진행 표시줄 */
+.progressbar{display:flex;gap:6px;margin-bottom:24px;}
+.progressbar li{flex:1;height:6px;border-radius:99px;background:var(--gray-200);}
+.progressbar li.done{background:var(--blue-500);}
+
+/* 히어로 */
+.hero{
+  position:relative;overflow:hidden;border-radius:16px;
+  background:linear-gradient(135deg,var(--blue-50) 0%, #fff 60%);
+  border:1px solid var(--gray-200);
+  padding:56px 32px;text-align:center;
+}
+.hero-illust{width:220px;margin:0 auto 20px;}
+.hero h1{font-size:32px;font-weight:800;line-height:1.35;margin-bottom:14px;}
+.hero p.sub{color:var(--gray-500);font-size:16px;margin-bottom:20px;}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px;}
+@media (max-width:640px){
+  .hero{padding:40px 18px;}
+  .hero h1{font-size:24px;}
+}
+
+/* 공지 */
+.notice-row{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--gray-200);}
+.notice-row:last-child{border-bottom:none;}
+.notice-date{color:var(--gray-500);font-size:13px;white-space:nowrap;}
+
+/* 인용 블록 */
+.quote-block{
+  border-left:4px solid var(--blue-500);background:var(--blue-50);
+  padding:18px 20px;border-radius:0 8px 8px 0;font-weight:700;font-size:17px;
+}
+
+/* 평가기준 표 */
+.eval-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+.eval-table th,.eval-table td{border:1px solid var(--gray-200);padding:12px;text-align:left;vertical-align:top;}
+.eval-table th{background:var(--blue-50);font-weight:700;}
+@media (max-width:768px){
+  .eval-table{display:none;}
+  .eval-accordion{display:block;}
+}
+.eval-accordion{display:none;}
+
+/* ============================================================
+   3. 시뮬레이터
+   ============================================================ */
+.sim-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.sim-grid{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:24px;align-items:start;}
+@media (max-width:900px){
+  .sim-grid{grid-template-columns:1fr;}
+  .sim-grid{display:flex;flex-direction:column;}
+  .sim-results{order:1;position:sticky;top:calc(var(--nav-h) + 8px);z-index:10;background:#fff;padding-bottom:8px;}
+  .sim-controls{order:2;}
+}
+.sim-panel{border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;background:#fff;}
+.slider-group{margin-bottom:22px;}
+.slider-group:last-child{margin-bottom:0;}
+.slider-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:700;font-size:14.5px;}
+.slider-label .help-btn{
+  width:20px;height:20px;border-radius:50%;border:1px solid var(--gray-200);background:#fff;
+  color:var(--gray-500);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;
+  margin-left:6px;position:relative;
+}
+.slider-label .help-btn:hover{border-color:var(--blue-500);color:var(--blue-700);}
+.tooltip-box{
+  display:none;position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  width:220px;background:var(--gray-900);color:#fff;font-size:12.5px;font-weight:400;line-height:1.5;
+  padding:10px 12px;border-radius:6px;z-index:20;text-align:left;
+}
+.help-btn:hover .tooltip-box,.help-btn:focus .tooltip-box{display:block;}
+.slider-value{color:var(--blue-700);font-weight:800;}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;
+}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--gray-200);}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--gray-200);}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue-700);
+  border:3px solid #fff;box-shadow:0 0 0 1px var(--blue-500);margin-top:-8px;cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:var(--blue-700);border:3px solid #fff;
+  box-shadow:0 0 0 1px var(--blue-500);cursor:pointer;
+}
+.slider-range-caption{display:flex;justify-content:space-between;font-size:11.5px;color:var(--gray-500);margin-top:2px;}
+
+.diagram-wrap{border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+.diagram-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+.diagram-head h3{font-size:15px;font-weight:800;}
+.year-scrub{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--gray-500);}
+.year-scrub input{width:120px;height:32px;}
+.imbalance-badge{
+  text-align:center;font-weight:800;font-size:15px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--blue-50);
+}
+.imbalance-badge small{display:block;font-weight:400;color:var(--gray-500);font-size:12px;margin-top:2px;}
+
+.chart-wrap{border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+.chart-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--gray-500);margin-top:8px;}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px;}
+.legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+#simCanvas{width:100%;height:280px;touch-action:none;}
+.chart-tooltip{
+  position:absolute;pointer-events:none;background:var(--gray-900);color:#fff;font-size:12px;
+  padding:6px 10px;border-radius:6px;transform:translate(-50%,-115%);white-space:nowrap;display:none;z-index:5;
+}
+.chart-canvas-holder{position:relative;}
+
+.metric-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+@media (max-width:900px){.metric-cards{grid-template-columns:repeat(2,1fr);}}
+.metric-card{border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;text-align:center;}
+.metric-card .m-label{font-size:12.5px;color:var(--gray-500);margin-bottom:6px;}
+.metric-card .m-value{font-size:22px;font-weight:800;}
+.metric-card .m-value.safe{color:#15803d;}
+.metric-card .m-value.warn{color:var(--warm-mid);}
+.metric-card .m-value.danger{color:var(--warm);}
+
+.preset-btn{border:1px solid var(--gray-200);background:#fff;border-radius:8px;padding:0 16px;min-height:44px;font-weight:700;font-size:13.5px;}
+.preset-btn.active{border-color:var(--blue-700);background:var(--blue-700);color:#fff;}
+
+.prompt-card{background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius);padding:18px;margin-top:16px;}
+.prompt-card h3{font-size:15px;font-weight:800;margin-bottom:10px;}
+.prompt-card ol{list-style:decimal;padding-left:20px;}
+.prompt-card li{margin-bottom:6px;font-size:14.5px;}
+
+.sim-footer-note{
+  margin-top:20px;text-align:center;font-size:13px;color:var(--gray-500);
+  background:var(--gray-200);opacity:.9;border-radius:8px;padding:10px;
+}
+
+.scenario-panel{margin-top:16px;}
+.scenario-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;margin-bottom:8px;}
+.scenario-item .sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto;}
+.scenario-item .info{flex:1;font-size:13.5px;}
+.scenario-item .info b{display:block;font-size:14px;}
+.scenario-item .info span{color:var(--gray-500);font-size:12px;}
+
+/* ============================================================
+   4. 자료실
+   ============================================================ */
+.video-embed{position:relative;width:100%;padding-top:56.25%;border-radius:var(--radius);overflow:hidden;background:#000;margin-bottom:20px;}
+.video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:none;}
+.download-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;}
+.term-def{color:var(--gray-500);font-size:14.5px;}
+.link-list a{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--gray-200);font-weight:600;}
+
+/* ============================================================
+   5. 갤러리
+   ============================================================ */
+.gallery-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.gallery-card{cursor:pointer;}
+.gallery-card .g-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.gallery-card .g-preview{color:var(--gray-500);font-size:14px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.gallery-card .g-scenario{font-size:12.5px;background:var(--blue-50);border-radius:6px;padding:8px;color:var(--blue-700);}
+.gallery-card .g-time{font-size:12px;color:var(--gray-500);margin-top:8px;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray-500);}
+
+/* ============================================================
+   6. 제출/게시판
+   ============================================================ */
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;}
+.form-row select,.form-row input[type=text],.form-row textarea{
+  width:100%;border:1px solid var(--gray-200);border-radius:8px;padding:10px 12px;min-height:44px;
+  font-family:inherit;background:#fff;color:var(--gray-900);
+}
+.form-row textarea{min-height:140px;resize:vertical;line-height:1.6;}
+.form-hint{font-size:13px;color:var(--blue-700);background:var(--blue-50);padding:8px 10px;border-radius:6px;margin-top:6px;}
+.sticky-note{background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:12px 14px;font-size:13.5px;margin-bottom:20px;}
+.feedback-item{border-top:1px solid var(--gray-200);padding:12px 0;}
+.feedback-item .f-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700;}
+.tag-choice{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.tag-choice button{border:1px solid var(--gray-200);background:#fff;border-radius:99px;padding:0 14px;min-height:44px;font-size:13px;font-weight:600;}
+.tag-choice button.active{background:var(--blue-700);border-color:var(--blue-700);color:#fff;}
+
+/* ============================================================
+   7. 모달 / 토스트
+   ============================================================ */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(25,25,25,.55);z-index:2000;
+  align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:#fff;border-radius:12px;max-width:640px;width:100%;padding:28px;position:relative;
+  animation:modalin .18s ease;
+}
+@keyframes modalin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.modal-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--gray-200);background:#fff;}
+.modal-close:hover{background:var(--blue-50);}
+
+.toast-root{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.toast{background:var(--gray-900);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:toastin .2s ease;}
+@keyframes toastin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.shortcut-card svg{width:28px;height:28px;color:var(--blue-700);margin-bottom:10px;}
+
+footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-align:center;color:var(--gray-500);font-size:13px;}
+
+@media (max-width:480px){
+  .metric-cards{grid-template-columns:1fr 1fr;}
+  .section-title{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     내비게이션
+     ============================================================ -->
+<nav class="nav">
+  <div class="container">
+    <div class="nav-brand">🌍 <span>지구온난화</span> 탐구실</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" data-page="home">메인</a></li>
+      <li><a href="#guide" data-page="guide">탐구 안내</a></li>
+      <li><a href="#simulator" data-page="simulator">시뮬레이터</a></li>
+      <li><a href="#resources" data-page="resources">학습 자료실</a></li>
+      <li><a href="#gallery" data-page="gallery">결과물 갤러리</a></li>
+      <li><a href="#submit" data-page="submit">과제 제출</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navMobilePanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+<div class="nav-mobile-panel" id="navMobilePanel">
+  <a href="#home" data-page="home">메인</a>
+  <a href="#guide" data-page="guide">탐구 안내</a>
+  <a href="#simulator" data-page="simulator">🌡 시뮬레이터</a>
+  <a href="#resources" data-page="resources">학습 자료실</a>
+  <a href="#gallery" data-page="gallery">결과물 갤러리</a>
+  <a href="#submit" data-page="submit">과제 제출</a>
+</div>
+
+<main>
+<!-- ============================================================
+     4-1. 메인
+     ============================================================ -->
+<section class="page" id="page-home">
+  <div class="container section">
+    <div class="hero">
+      <svg class="hero-illust" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="100" cy="70" r="46" fill="#3B82F6"/>
+        <path d="M60 55c8-6 20 2 28-4s18-2 22 4" stroke="#DBEAFE" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M56 82c10-4 18 4 28-2s20 4 26-2" stroke="#DBEAFE" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <circle cx="100" cy="70" r="46" stroke="#1D4ED8" stroke-width="2" fill="none"/>
+        <line x1="100" y1="14" x2="100" y2="0" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+        <line x1="60" y1="26" x2="52" y2="14" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+        <line x1="140" y1="26" x2="148" y2="14" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+        <path d="M20 140c40-18 60 12 90-4s50 4 70-10" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>
+      </svg>
+      <span class="eyebrow">10통과2-02-03 · 통합과학 1학년 · 2/4차시</span>
+      <h1>데이터로 확인하는 우리의 미래,<br>지구온난화와 인간의 선택</h1>
+      <p class="sub">자체 제작 기후 시뮬레이터로 열수지 변동과 온실기체, 그리고 우리의 선택이 만드는 미래를 직접 탐구해봅시다.</p>
+      <div class="hero-badges">
+        <span class="badge">II.1 생태계와 환경 변화</span>
+        <span class="badge badge-cool">1인 1디바이스</span>
+        <span class="badge badge-mid">지도교사 권혁준</span>
+      </div>
+      <a href="#simulator" class="btn btn-primary btn-lg">🌡 시뮬레이터 시작하기</a>
+    </div>
+  </div>
+
+  <div class="container section-tight">
+    <h2 class="section-title">📢 공지사항</h2>
+    <div class="card" id="noticeList"></div>
+  </div>
+
+  <div class="container section-tight">
+    <h2 class="section-title">바로가기</h2>
+    <div class="grid grid-5" id="shortcutGrid"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4-2. 탐구 안내
+     ============================================================ -->
+<section class="page" id="page-guide">
+  <div class="container section">
+    <span class="eyebrow">탐구 안내</span>
+    <h1 class="section-title" style="font-size:28px;">탐구 질문으로 시작하기</h1>
+    <div class="grid grid-2" style="margin-bottom:28px;">
+      <div class="quote-block">Q1. 열수지 변동과 온실기체 증가의 연관성은 무엇인가?</div>
+      <div class="quote-block">Q2. 인간이 온실기체 증가에 미치는 영향은 무엇인가?</div>
+    </div>
+
+    <div class="card" style="margin-bottom:32px;">
+      <b>성취기준 [10통과2-02-03]</b>
+      <p style="margin-top:6px;color:var(--gray-500);">온실효과 강화로 인한 지구온난화의 메커니즘을 이해하고, 엘니뇨·사막화 등의 현상이 지구 환경과 인간 생활에 미치는 영향과 대처 방안을 분석할 수 있다.</p>
+    </div>
+
+    <h2 class="section-title" style="font-size:20px;">차시 흐름 (40분)</h2>
+    <ol class="progressbar" id="guideProgressbar" aria-hidden="true">
+      <li data-stage="intro"></li><li data-stage="explore"></li><li data-stage="apply"></li><li data-stage="wrap"></li>
+    </ol>
+
+    <div class="tabs" id="guideTabs" role="tablist">
+      <button class="tab-btn" role="tab" data-tab="intro">① 도입 · 5분</button>
+      <button class="tab-btn" role="tab" data-tab="explore">② 탐색 · 20분</button>
+      <button class="tab-btn" role="tab" data-tab="apply">③ 적용 · 10분</button>
+      <button class="tab-btn" role="tab" data-tab="wrap">④ 정리 · 5분</button>
+    </div>
+
+    <div class="tab-panel" data-panel="intro">
+      <div class="card">
+        <span class="badge">5분</span>
+        <h3 style="margin:10px 0 8px;font-size:17px;">전 지구적 기상 재난 영상 시청</h3>
+        <p style="color:var(--gray-500);margin-bottom:10px;">영상을 보고 학습목표를 확인합니다. 오늘 우리가 답을 어림해볼 질문은 "인간의 선택이 지구의 미래 기온을 얼마나 바꿀 수 있을까?" 입니다.</p>
+        <b>학생 역할</b>
+        <ul style="margin-top:6px;color:var(--gray-500);">
+          <li>· 답을 자유롭게 어림해보기</li>
+          <li>· 짝과 생각 공유하기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tab-panel" data-panel="explore">
+      <div class="card">
+        <span class="badge">20분</span>
+        <h3 style="margin:10px 0 8px;font-size:17px;">기후 시뮬레이터로 탐색하기</h3>
+        <p style="color:var(--gray-500);margin-bottom:10px;">내장 시뮬레이터에서 온실기체 배출과 관련된 5개 변수를 직접 조작하며 열수지·기온 변화를 관찰하고, 변수 간 인과관계를 탐색합니다.</p>
+        <b>체크리스트</b>
+        <ul style="margin:6px 0 14px;color:var(--gray-500);">
+          <li>☐ 화석연료 사용량을 바꿔보고 CO₂ 농도 변화 관찰하기</li>
+          <li>☐ 에너지 불균형이 양(+)이 되는 조건 찾아보기</li>
+          <li>☐ 1.5°C 기준선을 넘지 않는 조합 찾아보기</li>
+        </ul>
+        <a href="#simulator" class="btn btn-primary">🌡 시뮬레이터로 이동</a>
+      </div>
+    </div>
+    <div class="tab-panel" data-panel="apply">
+      <div class="card">
+        <span class="badge">10분</span>
+        <h3 style="margin:10px 0 8px;font-size:17px;">대응 정책·실천 제안서 작성</h3>
+        <p style="color:var(--gray-500);margin-bottom:10px;">지구온난화 요인 분석 결과를 바탕으로 모둠별 대응 정책과 실천 제안서를 작성합니다. 시뮬레이션 데이터를 근거로 제시하세요.</p>
+        <b>학생 역할</b>
+        <ul style="margin-top:6px;color:var(--gray-500);"><li>· 모둠 토론 참여</li><li>· 데이터 근거 기반 제안서 작성 (§4-6 제출)</li></ul>
+      </div>
+    </div>
+    <div class="tab-panel" data-panel="wrap">
+      <div class="card">
+        <span class="badge">5분</span>
+        <h3 style="margin:10px 0 8px;font-size:17px;">제출 현황 공유 및 성찰</h3>
+        <p style="color:var(--gray-500);margin-bottom:10px;">게시판에서 다른 모둠의 제안서를 확인하고 상호 피드백을 남긴 뒤, 세계시민 태도 성찰일지를 작성합니다.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="font-size:20px;margin-top:36px;">평가 기준</h2>
+    <table class="eval-table">
+      <thead><tr><th>평가 요소</th><th>심화</th><th>기본</th><th>기초</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>① 데이터 기반<br>지구온난화 원인 분석</b><br><span class="badge badge-gray" style="margin-top:6px;">관찰평가</span></td>
+          <td>시뮬레이션 데이터를 논거로 복합적 인과관계를 정확히 분석하고 논리적으로 설명</td>
+          <td>변수 조작에 따른 기후 변화 데이터를 확인하고 주요 요인 간 인과관계 파악</td>
+          <td>시각적 데이터 변화를 관찰하고, 도움을 받아 기본적 인과관계 이해</td>
+        </tr>
+        <tr>
+          <td><b>② 지구온난화 대응<br>방안 제안 및 성찰</b><br><span class="badge badge-gray" style="margin-top:6px;">수행평가</span></td>
+          <td>데이터를 근거로 타당한 대응 정책을 제안하고, 세계시민으로서의 역할을 깊이 성찰</td>
+          <td>모둠원과 협력해 정책을 제안하고, 실천 방안과 태도를 성찰일지에 기록</td>
+          <td>정책 제안 과정에 참여하고, 핵심 가치를 바탕으로 바람직한 태도 성찰</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="eval-accordion" id="evalAccordion"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4-3. 시뮬레이터
+     ============================================================ -->
+<section class="page" id="page-simulator">
+  <div class="container section">
+    <span class="eyebrow">핵심 탐구 도구</span>
+    <h1 class="section-title" style="font-size:28px;">🌡 기후 시뮬레이터</h1>
+    <p class="section-desc">인간의 활동을 나타내는 슬라이더를 움직이면 열수지 다이어그램과 그래프가 즉시 반응합니다. 탐구 질문 ①·②를 직접 확인해보세요.</p>
+
+    <div class="sim-toolbar" role="group" aria-label="시나리오 프리셋" id="presetGroup"></div>
+
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <div class="sim-panel">
+          <div id="sliderContainer"></div>
+          <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="btnReset">↺ 초기화</button>
+            <button class="btn btn-secondary btn-sm" id="btnSaveScenario">💾 시나리오 저장</button>
+          </div>
+        </div>
+
+        <div class="scenario-panel" id="scenarioPanel">
+          <h3 style="font-size:14.5px;font-weight:800;margin-bottom:10px;">저장된 시나리오 비교 (최대 3개)</h3>
+          <div id="scenarioList"></div>
+        </div>
+
+        <div class="prompt-card">
+          <h3>🔎 탐구 질문 프롬프트</h3>
+          <ol>
+            <li>화석연료 사용량만 0%로 줄이면 2100년 기온은 어떻게 되나요? 왜 즉시 떨어지지 않을까요?</li>
+            <li>온실기체가 늘어날 때 '우주로 방출되는 복사'는 어떻게 변하나요? 그 이유는?</li>
+            <li>1.5°C 상승을 막으려면 어떤 변수를 얼마나 조절해야 하나요?</li>
+            <li>산림 면적과 재생에너지 중 어느 쪽이 더 큰 효과가 있었나요?</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="sim-results">
+        <div class="diagram-wrap">
+          <div class="diagram-head">
+            <h3>① 열수지 다이어그램</h3>
+            <div class="year-scrub">
+              <span id="scrubYearLabel">2100년</span>
+              <input type="range" id="yearScrub" min="2025" max="2100" step="1" value="2100" aria-label="열수지 다이어그램 기준 연도">
+            </div>
+          </div>
+          <svg id="heatSvg" viewBox="0 0 400 220" width="100%" role="img" aria-label="열수지 다이어그램"></svg>
+          <div class="imbalance-badge" id="imbalanceBadge">불러오는 중…</div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-tabs" id="chartTabs" role="tablist">
+            <button class="tab-btn active" data-chart="temp">기온 상승</button>
+            <button class="tab-btn" data-chart="co2">CO₂ 농도</button>
+            <button class="tab-btn" data-chart="imbalance">에너지 불균형</button>
+          </div>
+          <div class="chart-canvas-holder">
+            <canvas id="simCanvas" width="800" height="280" aria-label="시계열 그래프 (2025~2100)"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </div>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+
+        <div class="metric-cards" id="metricCards"></div>
+      </div>
+    </div>
+
+    <div class="sim-footer-note">⚠️ 이 모델은 실제 기후 시스템을 크게 단순화한 교육용 모델입니다. 결과는 참고용이며 비판적으로 수용해야 합니다.</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4-4. 학습 자료실
+     ============================================================ -->
+<section class="page" id="page-resources">
+  <div class="container section">
+    <span class="eyebrow">학습 자료실</span>
+    <h1 class="section-title" style="font-size:28px;">자료실</h1>
+
+    <h2 class="section-title" style="font-size:18px;">전 지구적 기상 재난 영상</h2>
+    <div class="video-embed" id="videoEmbed"></div>
+
+    <h2 class="section-title" style="font-size:18px;">활동지 다운로드</h2>
+    <div class="download-row" id="downloadRow"></div>
+
+    <h2 class="section-title" style="font-size:18px;">용어 사전</h2>
+    <div id="termAccordion" style="margin-bottom:28px;"></div>
+
+    <h2 class="section-title" style="font-size:18px;">참고 링크</h2>
+    <ul class="link-list" id="linkList"></ul>
+  </div>
+</section>
+
+<!-- ============================================================
+     4-5. 갤러리
+     ============================================================ -->
+<section class="page" id="page-gallery">
+  <div class="container section">
+    <div class="gallery-toolbar">
+      <div>
+        <span class="eyebrow">학생 탐구 결과물</span>
+        <h1 class="section-title" style="font-size:28px;">결과물 갤러리</h1>
+      </div>
+      <button class="btn btn-secondary" id="btnExportAll">⬇ 전체 내보내기</button>
+    </div>
+    <div class="grid grid-3" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4-6. 과제 제출 / 게시판
+     ============================================================ -->
+<section class="page" id="page-submit">
+  <div class="container section">
+    <span class="eyebrow">과제 제출 · 게시판</span>
+    <h1 class="section-title" style="font-size:28px;">제출하기</h1>
+    <div class="sticky-note">💬 타인의 의견을 존중하는 표현을 사용하세요 (디지털 정보윤리)</div>
+
+    <div class="grid grid-2" style="align-items:start;">
+      <div class="card">
+        <form id="submitForm">
+          <div class="form-row">
+            <label for="fGroup">모둠</label>
+            <select id="fGroup"></select>
+          </div>
+          <div class="form-row">
+            <label for="fAuthor">이름</label>
+            <input type="text" id="fAuthor" placeholder="이름을 입력하세요" required>
+          </div>
+          <div class="form-row">
+            <label for="fType">유형</label>
+            <select id="fType">
+              <option value="policy">정책 제안서</option>
+              <option value="reflection">성찰일지</option>
+            </select>
+            <div class="form-hint" id="typeHint"></div>
+          </div>
+          <div class="form-row">
+            <label for="fScenario">시뮬레이션 결과 첨부 (선택)</label>
+            <select id="fScenario"><option value="">첨부 안 함</option></select>
+          </div>
+          <div class="form-row">
+            <label for="fContent">내용</label>
+            <textarea id="fContent" required placeholder="내용을 입력하세요..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">제출하기</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <b>📌 안내</b>
+          <ul style="margin-top:10px;color:var(--gray-500);font-size:14px;">
+            <li>· 저장은 이 기기(브라우저) 단위입니다 — 다른 기기에서는 보이지 않습니다.</li>
+            <li>· 작성 중인 내용은 자동으로 임시저장되며, 새로고침해도 복구됩니다.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <b>👩‍🏫 교사용 관리</b>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="btnExportJson">JSON 내보내기</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              JSON 가져오기<input type="file" id="btnImportJson" accept="application/json" class="visually-hidden">
+            </label>
+            <button class="btn btn-danger btn-sm" id="btnResetAll">전체 초기화</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <h2 class="section-title" style="font-size:22px;">상호 피드백 게시판</h2>
+    <p class="section-desc">제출물 카드를 클릭하면 상세 내용과 피드백을 볼 수 있어요.</p>
+    <div class="grid grid-3" id="submitBoardGrid"></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    통합과학 탐구 수업 · II.1 생태계와 환경 변화 · 지도교사 권혁준 · AI(Claude)로 제작된 학습 도구입니다.
+  </div>
+</footer>
+
+<!-- 모달 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="닫기">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast-root" id="toastRoot"></div>
+
+<script>
+'use strict';
+/* ============================================================================
+   SITE_DATA — 교사가 수정할 값은 이 객체 안에서만 관리합니다.
+   ============================================================================ */
+const SITE_DATA = {
+  notices: [
+    { date: '2026-07-25', title: '2차시 탐구 활동을 시작합니다. 시뮬레이터를 먼저 살펴보세요!' },
+    { date: '2026-07-22', title: '모둠 편성표가 업데이트되었습니다 (1~5모둠, 총 25명).' },
+    { date: '2026-07-18', title: '정책 제안서·성찰일지는 이번 차시 정리 단계까지 제출해주세요.' },
+    { date: '2026-07-10', title: '2/4차시 「데이터 시뮬레이션 기반 인간의 활동과 지구온난화」 안내' }
+  ],
+  // YouTube 영상 ID 플레이스홀더. 실제 영상으로 교체하려면 videoId 값만 바꾸세요.
+  videos: {
+    disasterVideoId: 'dQw4w9WgXcQ', // TODO: 전 지구적 기상 재난 영상 ID로 교체
+    disasterVideoTitle: '전 지구적 기상 재난 영상 (플레이스홀더)'
+  },
+  groups: ['1모둠', '2모둠', '3모둠', '4모둠', '5모둠'],
+  terms: [
+    { term: '열수지 (Heat Budget)', def: '지구가 태양으로부터 받는 에너지와 우주로 내보내는 에너지의 균형 관계. 두 값이 같으면 기온이 일정하게 유지됩니다.' },
+    { term: '복사평형 (Radiative Equilibrium)', def: '흡수하는 태양복사 에너지와 방출하는 지구복사 에너지가 같아 온도가 더 이상 변하지 않는 상태.' },
+    { term: '온실효과 (Greenhouse Effect)', def: '대기 중 온실기체가 지표에서 방출된 적외선의 일부를 흡수했다가 다시 지표로 재복사하여 지표 온도를 높이는 현상.' },
+    { term: '알베도 (Albedo)', def: '지표나 대기가 받은 태양복사 에너지 중 반사시키는 비율. 눈·구름은 알베도가 높고, 숲·바다는 낮습니다.' },
+    { term: '복사강제력 (Radiative Forcing)', def: '온실기체 등의 변화로 인해 지구 에너지 균형이 얼마나 더해지거나 줄어드는지를 나타내는 값(W/m²).' },
+    { term: '기후민감도 (Climate Sensitivity)', def: '대기 중 CO₂ 농도가 2배가 되었을 때 지구 평균 기온이 얼마나 상승하는지를 나타내는 지표.' },
+    { term: '티핑포인트 (Tipping Point)', def: '작은 변화가 누적되다가 특정 임계점을 넘으면 되돌릴 수 없는 큰 변화로 이어지는 지점.' }
+  ],
+  links: [
+    { title: '기상청 기후정보포털', url: 'https://climate.go.kr' },
+    { title: 'IPCC (Intergovernmental Panel on Climate Change)', url: 'https://www.ipcc.ch' },
+    { title: 'NASA Climate Change', url: 'https://climate.nasa.gov' }
+  ]
+};
+
+/* ============================================================================
+   1. 기후 계산 엔진 (0차원 에너지 수지 모델) — 순수 함수
+   ============================================================================
+   plan.md §5-4의 물리식 구조를 그대로 따르되, 2100년 검증 기준(ΔT 2.5~3.5°C,
+   CO2 600~700ppm)을 충족하도록 일부 계수를 보정했습니다. (연도별 반복 계산)
+*/
+const CLIMATE = {
+  S0: 1361,            // 태양상수 (W/m²)
+  SIGMA: 5.67e-8,       // 스테판-볼츠만 상수
+  C0: 280,              // 산업화 이전 CO2 (ppm)
+  M0: 722,              // 산업화 이전 CH4 (ppb)
+  LAMBDA: 0.8,           // 기후민감도 파라미터 (K per W/m²)
+  PPM_PER_GTC: 1 / 2.13,
+  START_YEAR: 2025,
+  END_YEAR: 2100,
+  C_START: 425,          // 2025년 CO2 (ppm)
+  M_START: 1930,         // 2025년 CH4 (ppb)
+  DT_START: 1.3,         // 2025년 기온 상승 (산업화 이전 대비, °C)
+  // 보정 계수 (구조는 plan.md와 동일, 목표 범위 충족을 위해 수치만 조정)
+  BASE_EMISSION: 13.0,    // 기준 연간 CO2 배출량 (GtC/yr)
+  BASE_ABSORPTION: 0.42,  // 기준 자연 흡수율
+  BASE_CH4_EMISSION: 58,  // 기준 연간 CH4 배출 계수
+  CH4_DECAY: 0.03,        // CH4 자연 분해율
+  SEA_LEVEL_PER_C: 0.3    // 해수면 상승 근사식 (m per °C)
+};
+
+/**
+ * 슬라이더 입력값을 받아 2025~2100년 연도별 시계열을 계산합니다.
+ * @param {{fossil:number, forest:number, livestock:number, renewable:number, aerosol:number}} inputs
+ *   fossil: 0~2 (배율, 1=100%) / forest: -0.5~0.5 / livestock: 0~2 / renewable: 0~1 / aerosol: 0~2
+ */
+function runClimateSimulation(inputs){
+  const k = CLIMATE;
+  let C = k.C_START, M = k.M_START, dT = k.DT_START;
+  const alpha = 0.30 - 0.01 * inputs.forest; // forest: -0.5~0.5 (비율)
+  const series = [];
+  for(let year = k.START_YEAR; year <= k.END_YEAR; year++){
+    const emission = k.BASE_EMISSION * inputs.fossil * (1 - inputs.renewable * 0.8);
+    const absorption = k.BASE_ABSORPTION * (1 + inputs.forest * 0.5); // 숲이 늘면(forest>0) 흡수 증가
+    const F_CO2 = 5.35 * Math.log(C / k.C0);
+    const F_CH4 = 0.036 * (Math.sqrt(M) - Math.sqrt(k.M0));
+    const F_aero = -0.9 * inputs.aerosol;
+    const F_total = F_CO2 + F_CH4 + F_aero;
+    const dT_eq = k.LAMBDA * F_total;
+
+    const incoming = k.S0 / 4;
+    const reflected = incoming * alpha;
+    const absorbed = incoming * (1 - alpha);
+    const OLR = absorbed - F_total + dT / k.LAMBDA;
+    const imbalance = absorbed - OLR;
+
+    // 시각화 전용(§5-5① 화살표 5개 중 지표방출·대기재복사는 0차원 모델에 명시되지 않아
+    // 교육적 시각화를 위한 근사값을 사용합니다. OLR·에너지 불균형은 위 공식을 정확히 따릅니다.
+    const greenhouseStrength = clamp((F_total + 3) / 12, 0.08, 0.92);
+    const backRadiation = absorbed * greenhouseStrength;
+    const surfaceEmission = absorbed + backRadiation * 0.9;
+
+    series.push({
+      year, co2: C, ch4: M, tempAnomaly: dT, forcing: F_total,
+      incoming, reflected, absorbed, olr: OLR, imbalance,
+      backRadiation, surfaceEmission, alpha
+    });
+
+    C = C + emission * (1 - absorption) * k.PPM_PER_GTC;
+    M = M + (k.BASE_CH4_EMISSION * inputs.livestock - k.CH4_DECAY * M);
+    dT = dT + (dT_eq - dT) / 20;
+  }
+  return series;
+}
+
+function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+function summarizeSeries(series){
+  const last = series[series.length - 1];
+  return {
+    tempAt2100: round1(last.tempAnomaly),
+    co2At2100: Math.round(last.co2),
+    imbalance: round2(last.imbalance),
+    seaLevel: round2(last.tempAnomaly * CLIMATE.SEA_LEVEL_PER_C)
+  };
+}
+function round1(n){ return Math.round(n * 10) / 10; }
+function round2(n){ return Math.round(n * 100) / 100; }
+
+/* -- 계산식 정합성 자체 점검 (콘솔) : 기본값 기준 2100년 ΔT 2.5~3.5°C / CO2 600~700ppm -- */
+(function selfCheck(){
+  try{
+    const s = runClimateSimulation({ fossil:1, forest:0, livestock:1, renewable:0.2, aerosol:1 });
+    const sum = summarizeSeries(s);
+    console.log('[기후모델 자체검증] 기본값 2100년 예측:', sum);
+    console.assert(sum.tempAt2100 >= 2.5 && sum.tempAt2100 <= 3.5, '⚠️ 기온 상승이 목표 범위(2.5~3.5°C)를 벗어났습니다:', sum.tempAt2100);
+    console.assert(sum.co2At2100 >= 600 && sum.co2At2100 <= 700, '⚠️ CO2 농도가 목표 범위(600~700ppm)를 벗어났습니다:', sum.co2At2100);
+  }catch(e){ console.error('자체검증 실패', e); }
+})();
+
+/* ============================================================================
+   2. 전역 상태 & 라우팅
+   ============================================================================ */
+const state = {
+  page: 'home',
+  guideTab: 'intro',
+  chartTab: 'temp',
+  inputs: { fossil: 1, forest: 0, livestock: 1, renewable: 0.2, aerosol: 1 },
+  activePreset: 'trend',
+  series: null,
+  scrubYear: 2100,
+  compareIds: [] // 그래프에 겹쳐 표시할 저장 시나리오 id (최대 3)
+};
+
+const SLIDERS = [
+  { key:'fossil', label:'화석연료 사용량 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'화석연료를 태우면 CO₂가 배출되어 대기 중 온실기체 농도가 높아지고, 온실효과가 강화됩니다.' },
+  { key:'forest', label:'산림 면적 변화', min:-50, max:50, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'숲은 CO₂를 흡수합니다. 숲이 줄면 흡수량이 줄어 CO₂가 더 빨리 쌓이고, 지표의 알베도(반사율)도 달라집니다.' },
+  { key:'livestock', label:'축산·농업 규모 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'가축의 소화 과정과 논농사 등에서 강력한 온실기체인 메탄(CH₄)이 배출됩니다.' },
+  { key:'renewable', label:'재생에너지 전환율', min:0, max:100, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'화석연료 대신 재생에너지를 쓰면 같은 활동을 해도 CO₂ 배출이 줄어듭니다.' },
+  { key:'aerosol', label:'대기 중 미세먼지(에어로졸)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'에어로졸은 햇빛을 반사·산란시켜 지구를 식히는 음(-)의 복사강제력으로 작용합니다.' }
+];
+
+const PRESETS = [
+  { id:'trend', label:'현재 추세 유지', values:{ fossil:100, forest:0, livestock:100, renewable:20, aerosol:100 } },
+  { id:'mitigate', label:'적극적 감축', values:{ fossil:30, forest:30, livestock:50, renewable:80, aerosol:60 } },
+  { id:'reckless', label:'무분별한 개발', values:{ fossil:180, forest:-40, livestock:180, renewable:5, aerosol:150 } },
+  { id:'custom', label:'직접 조작', values:null }
+];
+
+const COMPARE_COLORS = ['#1D4ED8', '#DC2626', '#0EA5E9'];
+
+function normalizedInputs(){
+  const raw = state.inputs;
+  return { fossil: raw.fossil, forest: raw.forest, livestock: raw.livestock, renewable: raw.renewable, aerosol: raw.aerosol };
+}
+
+function recompute(){
+  state.series = runClimateSimulation(normalizedInputs());
+}
+
+/* -------------------- 해시 라우팅 -------------------- */
+function parseHash(){
+  const raw = (location.hash || '#home').slice(1);
+  const [page, sub] = raw.split(':');
+  return { page: page || 'home', sub: sub || null };
+}
+function applyRoute(){
+  const { page, sub } = parseHash();
+  const validPages = ['home','guide','simulator','resources','gallery','submit'];
+  state.page = validPages.includes(page) ? page : 'home';
+  if(state.page === 'guide' && sub) state.guideTab = sub;
+
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  const target = document.getElementById('page-' + state.page);
+  if(target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-links a, .nav-mobile-panel a').forEach(a=>{
+    a.classList.toggle('active', a.dataset.page === state.page);
+    if(a.dataset.page === state.page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+
+  closeMobileNav();
+  if(state.page === 'guide') renderGuideTab();
+  if(state.page === 'gallery') renderGallery();
+  if(state.page === 'submit') renderSubmitBoard();
+  window.scrollTo({top:0, behavior:'auto'});
+}
+window.addEventListener('hashchange', applyRoute);
+
+/* -------------------- 모바일 내비 -------------------- */
+const navToggle = document.getElementById('navToggle');
+const navMobilePanel = document.getElementById('navMobilePanel');
+navToggle.addEventListener('click', ()=>{
+  const open = navMobilePanel.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', String(open));
+});
+function closeMobileNav(){
+  navMobilePanel.classList.remove('open');
+  navToggle.setAttribute('aria-expanded','false');
+}
+document.querySelectorAll('.nav-mobile-panel a').forEach(a=>a.addEventListener('click', closeMobileNav));
+
+/* ============================================================================
+   3. localStorage 유틸
+   ============================================================================ */
+const LS_KEYS = {
+  submissions: 'climate_submissions_v1',
+  scenarios: 'climate_scenarios_v1',
+  feedback: 'climate_feedback_v1',
+  draft: 'climate_draft_v1',
+  progress: 'climate_progress_v1'
+};
+function lsGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){
+    console.error('localStorage 읽기 실패', key, e);
+    return fallback;
+  }
+}
+function lsSet(key, value){
+  try{
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }catch(e){
+    console.error('localStorage 저장 실패', key, e);
+    showToast('저장에 실패했습니다. 저장 공간이 부족하거나 시크릿 모드일 수 있어요.');
+    return false;
+  }
+}
+function genId(prefix){ return prefix + '_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
+
+/* ============================================================================
+   4. 토스트 / 모달
+   ============================================================================ */
+function showToast(msg){
+  const root = document.getElementById('toastRoot');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 300); }, 2200);
+}
+
+const modalOverlay = document.getElementById('modalOverlay');
+const modalContent = document.getElementById('modalContent');
+function openModal(html){
+  modalContent.innerHTML = html;
+  modalOverlay.classList.add('open');
+  document.getElementById('modalClose').focus();
+}
+function closeModal(){
+  modalOverlay.classList.remove('open');
+  modalContent.innerHTML = '';
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    if(modalOverlay.classList.contains('open')) closeModal();
+  }
+});
+
+/* ============================================================================
+   5. 메인 페이지 렌더링
+   ============================================================================ */
+function renderHome(){
+  const noticeList = document.getElementById('noticeList');
+  noticeList.innerHTML = SITE_DATA.notices.map(n=>`
+    <div class="notice-row">
+      <span class="notice-date">${n.date}</span>
+      <span>${escapeHtml(n.title)}</span>
+    </div>
+  `).join('');
+
+  const shortcuts = [
+    { href:'#guide', icon:'📘', title:'탐구 안내', desc:'차시 흐름·평가기준' },
+    { href:'#simulator', icon:'🌡', title:'시뮬레이터', desc:'열수지·기온 시뮬레이션' },
+    { href:'#resources', icon:'📚', title:'학습 자료실', desc:'영상·활동지·용어사전' },
+    { href:'#gallery', icon:'🖼', title:'결과물 갤러리', desc:'모둠별 제안서·성찰일지' },
+    { href:'#submit', icon:'📝', title:'과제 제출', desc:'제출 및 상호 피드백' }
+  ];
+  document.getElementById('shortcutGrid').innerHTML = shortcuts.map(s=>`
+    <a href="${s.href}" class="card card-hover shortcut-card" style="display:block;">
+      <div style="font-size:26px;margin-bottom:8px;">${s.icon}</div>
+      <b>${s.title}</b>
+      <div style="color:var(--gray-500);font-size:13px;margin-top:4px;">${s.desc}</div>
+    </a>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ============================================================================
+   6. 탐구 안내 페이지
+   ============================================================================ */
+const GUIDE_STAGES = ['intro','explore','apply','wrap'];
+function renderGuideTab(){
+  document.querySelectorAll('#guideTabs .tab-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.tab === state.guideTab);
+  });
+  document.querySelectorAll('.tab-panel[data-panel]').forEach(p=>{
+    p.classList.toggle('active', p.dataset.panel === state.guideTab);
+  });
+  const idx = GUIDE_STAGES.indexOf(state.guideTab);
+  document.querySelectorAll('#guideProgressbar li').forEach((li,i)=>{
+    li.classList.toggle('done', i <= idx);
+  });
+  lsSet(LS_KEYS.progress, { stage: state.guideTab });
+}
+document.getElementById('guideTabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  location.hash = '#guide:' + btn.dataset.tab;
+});
+
+function renderEvalAccordion(){
+  const items = [
+    { title:'① 데이터 기반 지구온난화 원인 분석 (관찰평가)', rows:[
+      ['심화','시뮬레이션 데이터를 논거로 복합적 인과관계를 정확히 분석하고 논리적으로 설명'],
+      ['기본','변수 조작에 따른 기후 변화 데이터를 확인하고 주요 요인 간 인과관계 파악'],
+      ['기초','시각적 데이터 변화를 관찰하고, 도움을 받아 기본적 인과관계 이해']
+    ]},
+    { title:'② 지구온난화 대응 방안 제안 및 성찰 (수행평가)', rows:[
+      ['심화','데이터를 근거로 타당한 대응 정책을 제안하고, 세계시민으로서의 역할을 깊이 성찰'],
+      ['기본','모둠원과 협력해 정책을 제안하고, 실천 방안과 태도를 성찰일지에 기록'],
+      ['기초','정책 제안 과정에 참여하고, 핵심 가치를 바탕으로 바람직한 태도 성찰']
+    ]}
+  ];
+  document.getElementById('evalAccordion').innerHTML = items.map((it,i)=>`
+    <div class="accordion-item" data-idx="${i}">
+      <button class="accordion-head">${it.title}<span class="accordion-icon">⌄</span></button>
+      <div class="accordion-body">
+        ${it.rows.map(r=>`<p style="margin:10px 0;"><b>${r[0]}</b> — <span style="color:var(--gray-500);">${r[1]}</span></p>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  bindAccordions(document.getElementById('evalAccordion'));
+}
+function bindAccordions(container){
+  container.querySelectorAll('.accordion-head').forEach(head=>{
+    head.addEventListener('click', ()=>{
+      const item = head.parentElement;
+      const wasOpen = item.classList.contains('open');
+      item.classList.toggle('open', !wasOpen);
+      const body = item.querySelector('.accordion-body');
+      body.style.maxHeight = !wasOpen ? body.scrollHeight + 'px' : '0px';
+    });
+  });
+}
+
+/* ============================================================================
+   7. 시뮬레이터 — 슬라이더 UI
+   ============================================================================ */
+function buildSliders(){
+  const container = document.getElementById('sliderContainer');
+  container.innerHTML = SLIDERS.map(s=>`
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>
+          ${s.label}
+          <span class="help-btn" tabindex="0" aria-label="${s.label} 설명">?
+            <span class="tooltip-box">${s.help}</span>
+          </span>
+        </span>
+        <span class="slider-value" id="val-${s.key}"></span>
+      </div>
+      <input type="range" id="slider-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" aria-label="${s.label}">
+      <div class="slider-range-caption"><span>${s.min}${s.unit}</span><span>${s.max}${s.unit}</span></div>
+    </div>
+  `).join('');
+
+  SLIDERS.forEach(s=>{
+    const el = document.getElementById('slider-' + s.key);
+    el.value = s.fromValue(state.inputs[s.key]);
+    updateSliderValueLabel(s);
+    el.addEventListener('input', ()=>{
+      state.inputs[s.key] = s.toValue(Number(el.value));
+      state.activePreset = 'custom';
+      updateSliderValueLabel(s);
+      highlightPreset();
+      scheduleSimUpdate();
+    });
+  });
+}
+function updateSliderValueLabel(s){
+  const raw = Number(document.getElementById('slider-' + s.key).value);
+  document.getElementById('val-' + s.key).textContent = raw + s.unit;
+}
+
+function buildPresets(){
+  const group = document.getElementById('presetGroup');
+  group.innerHTML = PRESETS.map(p=>`<button class="preset-btn" data-preset="${p.id}">${p.label}</button>`).join('');
+  group.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.preset-btn');
+    if(!btn) return;
+    const preset = PRESETS.find(p=>p.id === btn.dataset.preset);
+    state.activePreset = preset.id;
+    if(preset.values){
+      state.inputs = {
+        fossil: preset.values.fossil/100, forest: preset.values.forest/100,
+        livestock: preset.values.livestock/100, renewable: preset.values.renewable/100,
+        aerosol: preset.values.aerosol/100
+      };
+      SLIDERS.forEach(s=>{
+        const el = document.getElementById('slider-' + s.key);
+        el.value = s.fromValue(state.inputs[s.key]);
+        updateSliderValueLabel(s);
+      });
+    }
+    highlightPreset();
+    scheduleSimUpdate();
+  });
+  highlightPreset();
+}
+function highlightPreset(){
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('active', b.dataset.preset === state.activePreset));
+}
+
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  state.activePreset = 'trend';
+  const trend = PRESETS.find(p=>p.id==='trend').values;
+  state.inputs = { fossil: trend.fossil/100, forest: trend.forest/100, livestock: trend.livestock/100, renewable: trend.renewable/100, aerosol: trend.aerosol/100 };
+  SLIDERS.forEach(s=>{
+    const el = document.getElementById('slider-' + s.key);
+    el.value = s.fromValue(state.inputs[s.key]);
+    updateSliderValueLabel(s);
+  });
+  highlightPreset();
+  scheduleSimUpdate();
+  showToast('초기값으로 되돌렸습니다.');
+});
+
+/* -------------------- rAF throttle -------------------- */
+let simUpdateQueued = false;
+function scheduleSimUpdate(){
+  if(simUpdateQueued) return;
+  simUpdateQueued = true;
+  requestAnimationFrame(()=>{
+    simUpdateQueued = false;
+    recompute();
+    renderSimulatorResults();
+  });
+}
+
+/* ============================================================================
+   8. 열수지 SVG 다이어그램
+   ============================================================================ */
+const heatSvg = document.getElementById('heatSvg');
+const yearScrub = document.getElementById('yearScrub');
+yearScrub.addEventListener('input', ()=>{
+  state.scrubYear = Number(yearScrub.value);
+  document.getElementById('scrubYearLabel').textContent = state.scrubYear + '년';
+  renderHeatDiagram();
+});
+
+function getScrubRow(){
+  if(!state.series) return null;
+  const idx = clamp(state.scrubYear - CLIMATE.START_YEAR, 0, state.series.length - 1);
+  return state.series[idx];
+}
+
+function arrowWidth(value, scale){
+  return clamp(Math.abs(value) / scale, 1.5, 26);
+}
+
+function renderHeatDiagram(){
+  const row = getScrubRow();
+  if(!row){ return; }
+  const scale = 14; // W/m² -> px 굵기 변환 스케일
+
+  const wIncoming = arrowWidth(row.incoming, scale);
+  const wReflect = arrowWidth(row.reflected, scale);
+  const wSurface = arrowWidth(row.surfaceEmission, scale);
+  const wBack = arrowWidth(row.backRadiation, scale);
+  const wOlr = arrowWidth(row.olr, scale);
+  const atmOpacity = clamp(0.12 + (row.co2 - 280) / 900, 0.12, 0.65);
+
+  heatSvg.innerHTML = `
+    <defs>
+      <marker id="arrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--sun)"/></marker>
+      <marker id="arrC" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--cool)"/></marker>
+      <marker id="arrR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--warm)"/></marker>
+    </defs>
+    <text x="200" y="16" text-anchor="middle" font-size="11" fill="#787774">우주</text>
+    <rect x="0" y="60" width="400" height="60" fill="#3B82F6" opacity="${atmOpacity}"></rect>
+    <text x="200" y="94" text-anchor="middle" font-size="11" fill="#1D4ED8" font-weight="700">대기 (온실기체)</text>
+    <rect x="0" y="150" width="400" height="30" fill="#B45309" opacity=".18"></rect>
+    <text x="200" y="204" text-anchor="middle" font-size="11" fill="#787774">지표</text>
+
+    <line x1="110" y1="20" x2="110" y2="150" stroke="var(--sun)" stroke-width="${wIncoming}" marker-end="url(#arrY)"/>
+    <text x="70" y="40" font-size="10" fill="#B45309">입사 태양복사</text>
+
+    <line x1="150" y1="150" x2="150" y2="20" stroke="var(--cool)" stroke-width="${wReflect}" marker-end="url(#arrC)"/>
+    <text x="130" y="14" font-size="10" fill="#0369A1">반사</text>
+
+    <line x1="200" y1="150" x2="200" y2="60" stroke="var(--warm)" stroke-width="${wSurface}" marker-end="url(#arrR)"/>
+    <text x="205" y="130" font-size="10" fill="#B91C1C">지표 방출</text>
+
+    <line x1="240" y1="60" x2="240" y2="150" stroke="var(--warm)" stroke-width="${wBack}" marker-end="url(#arrR)"/>
+    <text x="245" y="80" font-size="10" fill="#B91C1C">대기 재복사</text>
+
+    <line x1="290" y1="60" x2="290" y2="20" stroke="var(--warm)" stroke-width="${wOlr}" marker-end="url(#arrR)"/>
+    <text x="270" y="14" font-size="10" fill="#B91C1C">OLR(우주 방출)</text>
+  `;
+
+  const badge = document.getElementById('imbalanceBadge');
+  const sign = row.imbalance >= 0 ? '+' : '';
+  const desc = row.imbalance > 0.05 ? '들어오는 에너지가 더 많음 → 지구가 더워짐'
+    : (row.imbalance < -0.05 ? '나가는 에너지가 더 많음 → 지구가 식음' : '거의 균형 상태');
+  badge.innerHTML = `에너지 불균형 ${sign}${row.imbalance.toFixed(2)} W/m²<small>${desc} · ${row.year}년 기준</small>`;
+}
+
+/* ============================================================================
+   9. canvas 시계열 그래프
+   ============================================================================ */
+const simCanvas = document.getElementById('simCanvas');
+const ctx = simCanvas.getContext('2d');
+const chartTooltip = document.getElementById('chartTooltip');
+
+const CHART_DEFS = {
+  temp: { label:'기온 상승 (°C)', key:'tempAnomaly', min:0, max:5, color:'#DC2626',
+    refs:[ {v:1.5,label:'파리협정 1.5°C'}, {v:2.0,label:'파리협정 2.0°C'} ],
+    ssp:{
+      'SSP1-2.6':[[2025,1.3],[2050,1.7],[2075,1.75],[2100,1.8]],
+      'SSP2-4.5':[[2025,1.3],[2050,2.0],[2075,2.35],[2100,2.7]],
+      'SSP5-8.5':[[2025,1.3],[2050,2.4],[2075,3.4],[2100,4.4]]
+    }
+  },
+  co2: { label:'CO₂ 농도 (ppm)', key:'co2', min:350, max:1000, color:'#1D4ED8', refs:[{v:425,label:'2025년 425ppm'}], ssp:null },
+  imbalance: { label:'에너지 불균형 (W/m²)', key:'imbalance', min:-1, max:3, color:'#F59E0B', refs:[{v:0,label:'균형(0)'}], ssp:null }
+};
+
+document.getElementById('chartTabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  state.chartTab = btn.dataset.chart;
+  document.querySelectorAll('#chartTabs .tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
+  drawChart();
+});
+
+function chartXY(year, value, def, w, h, pad){
+  const x = pad.l + (year - CLIMATE.START_YEAR) / (CLIMATE.END_YEAR - CLIMATE.START_YEAR) * (w - pad.l - pad.r);
+  const y = h - pad.b - (value - def.min) / (def.max - def.min) * (h - pad.t - pad.b);
+  return [x, y];
+}
+
+function drawChart(){
+  if(!state.series) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = simCanvas.getBoundingClientRect();
+  const w = rect.width || 800, h = 280;
+  simCanvas.width = w * dpr; simCanvas.height = h * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const def = CHART_DEFS[state.chartTab];
+  const pad = { l:44, r:14, t:14, b:26 };
+
+  // 격자 + y축 라벨
+  ctx.strokeStyle = '#E9E9E7'; ctx.fillStyle = '#787774'; ctx.font = '11px Pretendard, sans-serif';
+  const steps = 5;
+  for(let i=0;i<=steps;i++){
+    const v = def.min + (def.max-def.min)*i/steps;
+    const y = h - pad.b - (v-def.min)/(def.max-def.min)*(h-pad.t-pad.b);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillText(fmtAxis(v, state.chartTab), 4, y+4);
+  }
+  // x축 연도 라벨
+  [2025,2040,2055,2070,2085,2100].forEach(yr=>{
+    const [x] = chartXY(yr, def.min, def, w, h, pad);
+    ctx.fillText(String(yr), x-14, h-8);
+  });
+
+  // 기준선
+  (def.refs||[]).forEach(r=>{
+    const [,y0] = chartXY(2025, r.v, def, w, h, pad);
+    ctx.save();
+    ctx.strokeStyle = '#9CA3AF'; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y0); ctx.lineTo(w-pad.r,y0); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#6B7280'; ctx.fillText(r.label, w-pad.r-90, y0-4);
+    ctx.restore();
+  });
+
+  // SSP 참고선 (기온 탭만)
+  if(def.ssp){
+    Object.entries(def.ssp).forEach(([name, pts])=>{
+      ctx.save();
+      ctx.strokeStyle = '#B0B0B0'; ctx.lineWidth = 1.4; ctx.setLineDash([2,3]);
+      ctx.beginPath();
+      pts.forEach((p,i)=>{
+        const [x,y] = chartXY(p[0], p[1], def, w, h, pad);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    });
+  }
+
+  // 비교 시나리오 오버레이
+  const scenarios = lsGet(LS_KEYS.scenarios, []);
+  state.compareIds.forEach((id, i)=>{
+    const scn = scenarios.find(s=>s.id===id);
+    if(!scn) return;
+    const series = runClimateSimulation(scn.inputs);
+    ctx.save();
+    ctx.strokeStyle = COMPARE_COLORS[i]; ctx.lineWidth = 2; ctx.globalAlpha = .55;
+    ctx.beginPath();
+    series.forEach((row,idx)=>{
+      const [x,y] = chartXY(row.year, row[def.key], def, w, h, pad);
+      if(idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke(); ctx.restore();
+  });
+
+  // 현재 시나리오 라인
+  ctx.strokeStyle = def.color; ctx.lineWidth = 3;
+  ctx.beginPath();
+  state.series.forEach((row, idx)=>{
+    const [x,y] = chartXY(row.year, row[def.key], def, w, h, pad);
+    if(idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // 스크럽 연도 표시
+  const [sx] = chartXY(state.scrubYear, def.min, def, w, h, pad);
+  ctx.save();
+  ctx.strokeStyle = '#1D4ED8'; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(sx,pad.t); ctx.lineTo(sx,h-pad.b); ctx.stroke();
+  ctx.restore();
+
+  renderChartLegend(def);
+  simCanvas._chartMeta = { def, w, h, pad };
+}
+function fmtAxis(v, tab){
+  if(tab==='co2') return Math.round(v);
+  return v.toFixed(1);
+}
+function renderChartLegend(def){
+  const scenarios = lsGet(LS_KEYS.scenarios, []);
+  let html = `<span><span class="legend-dot" style="background:${def.color}"></span>현재 설정</span>`;
+  state.compareIds.forEach((id,i)=>{
+    const scn = scenarios.find(s=>s.id===id);
+    if(!scn) return;
+    html += `<span><span class="legend-dot" style="background:${COMPARE_COLORS[i]}"></span>${escapeHtml(scn.name)}</span>`;
+  });
+  if(def.ssp) html += `<span><span class="legend-dot" style="background:#B0B0B0"></span>IPCC 시나리오(SSP1-2.6/2-4.5/5-8.5, 참고용)</span>`;
+  document.getElementById('chartLegend').innerHTML = html;
+}
+
+function hoverHandler(clientX, clientY){
+  const meta = simCanvas._chartMeta;
+  if(!meta || !state.series) return;
+  const rect = simCanvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const { def, w, h, pad } = meta;
+  const ratio = clamp((x - pad.l) / (w - pad.l - pad.r), 0, 1);
+  const year = Math.round(CLIMATE.START_YEAR + ratio * (CLIMATE.END_YEAR - CLIMATE.START_YEAR));
+  const row = state.series[clamp(year - CLIMATE.START_YEAR, 0, state.series.length-1)];
+  chartTooltip.style.display = 'block';
+  chartTooltip.style.left = x + 'px';
+  chartTooltip.style.top = (clientY - rect.top) + 'px';
+  chartTooltip.textContent = `${row.year}년 · ${fmtAxis(row[def.key], state.chartTab)}${state.chartTab==='co2'?'ppm':(state.chartTab==='temp'?'°C':'W/m²')}`;
+}
+simCanvas.addEventListener('mousemove', (e)=>hoverHandler(e.clientX, e.clientY));
+simCanvas.addEventListener('mouseleave', ()=>chartTooltip.style.display='none');
+simCanvas.addEventListener('touchstart', (e)=>{ const t=e.touches[0]; hoverHandler(t.clientX, t.clientY); }, {passive:true});
+simCanvas.addEventListener('touchmove', (e)=>{ const t=e.touches[0]; hoverHandler(t.clientX, t.clientY); }, {passive:true});
+simCanvas.addEventListener('touchend', ()=>chartTooltip.style.display='none');
+window.addEventListener('resize', ()=>{ if(state.page==='simulator') drawChart(); });
+
+/* ============================================================================
+   10. 지표 카드
+   ============================================================================ */
+function renderMetricCards(){
+  const sum = summarizeSeries(state.series);
+  const tempClass = sum.tempAt2100 < 1.5 ? 'safe' : (sum.tempAt2100 <= 2 ? 'warn' : 'danger');
+  const cards = [
+    { label:'2100년 기온 상승', value:`+${sum.tempAt2100.toFixed(1)} °C`, cls:tempClass },
+    { label:'2100년 CO₂ 농도', value:`${sum.co2At2100} ppm`, cls:'' },
+    { label:'현재 에너지 불균형', value:`${sum.imbalance>=0?'+':''}${sum.imbalance.toFixed(2)} W/m²`, cls: sum.imbalance>0.05?'danger':'safe' },
+    { label:'예상 해수면 상승', value:`+${sum.seaLevel.toFixed(2)} m`, cls:'' }
+  ];
+  document.getElementById('metricCards').innerHTML = cards.map(c=>`
+    <div class="metric-card">
+      <div class="m-label">${c.label}</div>
+      <div class="m-value ${c.cls}">${c.value}</div>
+    </div>
+  `).join('');
+}
+
+function renderSimulatorResults(){
+  renderHeatDiagram();
+  drawChart();
+  renderMetricCards();
+}
+
+/* ============================================================================
+   11. 시나리오 저장 / 비교
+   ============================================================================ */
+document.getElementById('btnSaveScenario').addEventListener('click', ()=>{
+  const name = prompt('시나리오 이름을 입력하세요 (예: 3모둠 감축안)');
+  if(!name) return;
+  const sum = summarizeSeries(state.series);
+  const scenario = {
+    id: genId('scn'),
+    name: name.slice(0,40),
+    inputs: normalizedInputs(),
+    results: sum,
+    createdAt: new Date().toISOString()
+  };
+  const list = lsGet(LS_KEYS.scenarios, []);
+  list.unshift(scenario);
+  if(lsSet(LS_KEYS.scenarios, list)){
+    showToast('시나리오가 저장되었습니다.');
+    renderScenarioList();
+    renderScenarioSelectOptions();
+  }
+});
+
+function renderScenarioList(){
+  const list = lsGet(LS_KEYS.scenarios, []);
+  const container = document.getElementById('scenarioList');
+  if(list.length === 0){
+    container.innerHTML = `<p style="color:var(--gray-500);font-size:13px;">아직 저장된 시나리오가 없습니다.</p>`;
+    return;
+  }
+  container.innerHTML = list.slice(0,12).map(s=>{
+    const checked = state.compareIds.includes(s.id);
+    const colorIdx = state.compareIds.indexOf(s.id);
+    const color = checked ? COMPARE_COLORS[colorIdx] : '#E9E9E7';
+    return `
+      <label class="scenario-item">
+        <input type="checkbox" data-scn="${s.id}" ${checked?'checked':''} style="width:18px;height:18px;">
+        <span class="sw" style="background:${color}"></span>
+        <span class="info"><b>${escapeHtml(s.name)}</b><span>2100년 +${s.results.tempAt2100}°C · ${s.results.co2At2100}ppm</span></span>
+        <button type="button" class="btn btn-ghost btn-sm" data-del="${s.id}" aria-label="${escapeHtml(s.name)} 삭제">✕</button>
+      </label>
+    `;
+  }).join('');
+
+  container.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const id = cb.dataset.scn;
+      if(cb.checked){
+        if(state.compareIds.length >= 3){ cb.checked = false; showToast('최대 3개까지 비교할 수 있어요.'); return; }
+        state.compareIds.push(id);
+      }else{
+        state.compareIds = state.compareIds.filter(x=>x!==id);
+      }
+      renderScenarioList();
+      drawChart();
+    });
+  });
+  container.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.del;
+      const list2 = lsGet(LS_KEYS.scenarios, []).filter(s=>s.id!==id);
+      lsSet(LS_KEYS.scenarios, list2);
+      state.compareIds = state.compareIds.filter(x=>x!==id);
+      renderScenarioList();
+      renderScenarioSelectOptions();
+      drawChart();
+    });
+  });
+}
+
+/* ============================================================================
+   12. 학습 자료실
+   ============================================================================ */
+function renderResources(){
+  document.getElementById('videoEmbed').innerHTML = `
+    <iframe src="https://www.youtube.com/embed/${SITE_DATA.videos.disasterVideoId}" title="${escapeHtml(SITE_DATA.videos.disasterVideoTitle)}" allowfullscreen loading="lazy"></iframe>
+  `;
+
+  const downloads = [
+    { label:'📄 탐구 활동지', filename:'탐구활동지.txt', content: buildWorksheetText() },
+    { label:'📄 정책 제안서 양식', filename:'정책제안서_양식.txt', content: buildPolicyTemplate() },
+    { label:'📄 성찰일지 양식', filename:'성찰일지_양식.txt', content: buildReflectionTemplate() }
+  ];
+  document.getElementById('downloadRow').innerHTML = downloads.map((d,i)=>`<button class="btn btn-secondary" data-dl="${i}">${d.label}</button>`).join('');
+  document.getElementById('downloadRow').querySelectorAll('[data-dl]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const d = downloads[Number(btn.dataset.dl)];
+      downloadBlob(d.content, d.filename);
+    });
+  });
+
+  document.getElementById('termAccordion').innerHTML = SITE_DATA.terms.map((t,i)=>`
+    <div class="accordion-item" data-idx="${i}">
+      <button class="accordion-head">${t.term}<span class="accordion-icon">⌄</span></button>
+      <div class="accordion-body"><p class="term-def" style="padding:6px 0 12px;">${t.def}</p></div>
+    </div>
+  `).join('');
+  bindAccordions(document.getElementById('termAccordion'));
+
+  document.getElementById('linkList').innerHTML = SITE_DATA.links.map(l=>`
+    <li><a href="${l.url}" target="_blank" rel="noopener noreferrer">🔗 ${l.title}</a></li>
+  `).join('');
+}
+function buildWorksheetText(){
+  return `[탐구 활동지] 데이터로 확인하는 우리의 미래\n\n1. 화석연료 사용량을 조작했을 때 2100년 CO2 농도와 기온은 어떻게 달라졌나요?\n\n2. 온실기체 증가와 에너지 불균형의 관계를 시뮬레이터 결과로 설명해보세요.\n\n3. 인간 활동 중 어떤 변수가 기후에 가장 큰 영향을 주었나요?\n`;
+}
+function buildPolicyTemplate(){
+  return `[정책 제안서 양식]\n\n모둠명:\n\n1. 우리 모둠이 분석한 지구온난화의 주요 원인 (시뮬레이션 데이터 근거 포함)\n\n2. 제안하는 대응 정책\n\n3. 실천 방안\n`;
+}
+function buildReflectionTemplate(){
+  return `[성찰일지 양식]\n\n이름:\n\n1. 오늘 탐구를 통해 새롭게 알게 된 점\n\n2. 세계시민으로서 내가 실천할 수 있는 것\n\n3. 더 궁금한 점\n`;
+}
+function downloadBlob(content, filename){
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================================
+   13. 제출 폼 / 임시저장
+   ============================================================================ */
+const fGroup = document.getElementById('fGroup');
+const fAuthor = document.getElementById('fAuthor');
+const fType = document.getElementById('fType');
+const fScenario = document.getElementById('fScenario');
+const fContent = document.getElementById('fContent');
+const typeHint = document.getElementById('typeHint');
+
+function initSubmitForm(){
+  fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+  renderScenarioSelectOptions();
+  updateTypeHint();
+  loadDraft();
+}
+function renderScenarioSelectOptions(){
+  const list = lsGet(LS_KEYS.scenarios, []);
+  fScenario.innerHTML = `<option value="">첨부 안 함</option>` + list.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} (2100년 +${s.results.tempAt2100}°C)</option>`).join('');
+}
+function updateTypeHint(){
+  typeHint.textContent = fType.value === 'policy'
+    ? '시뮬레이션 데이터를 근거로 제시하세요'
+    : '세계시민으로서 나의 실천 방안을 포함하세요';
+}
+fType.addEventListener('change', updateTypeHint);
+
+let draftTimer = null;
+function scheduleDraftSave(){
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(()=>{
+    lsSet(LS_KEYS.draft, {
+      group: fGroup.value, author: fAuthor.value, type: fType.value,
+      scenarioId: fScenario.value, content: fContent.value
+    });
+  }, 400);
+}
+[fGroup, fAuthor, fType, fScenario, fContent].forEach(el=>el.addEventListener('input', scheduleDraftSave));
+function loadDraft(){
+  const draft = lsGet(LS_KEYS.draft, null);
+  if(!draft) return;
+  fGroup.value = draft.group || SITE_DATA.groups[0];
+  fAuthor.value = draft.author || '';
+  fType.value = draft.type || 'policy';
+  fScenario.value = draft.scenarioId || '';
+  fContent.value = draft.content || '';
+  updateTypeHint();
+}
+
+document.getElementById('submitForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  if(!fAuthor.value.trim() || !fContent.value.trim()){
+    showToast('이름과 내용을 입력해주세요.');
+    return;
+  }
+  const submission = {
+    id: genId('sub'),
+    group: fGroup.value,
+    author: fAuthor.value.trim(),
+    type: fType.value,
+    content: fContent.value.trim(),
+    scenarioId: fScenario.value || null,
+    createdAt: new Date().toISOString()
+  };
+  const list = lsGet(LS_KEYS.submissions, []);
+  list.unshift(submission);
+  if(lsSet(LS_KEYS.submissions, list)){
+    showToast('제출이 완료되었습니다!');
+    fContent.value = ''; fAuthor.value = '';
+    lsSet(LS_KEYS.draft, null);
+    renderSubmitBoard();
+  }
+});
+
+/* ============================================================================
+   14. 갤러리 / 게시판 / 피드백
+   ============================================================================ */
+function typeLabel(t){ return t === 'policy' ? '정책 제안서' : '성찰일지'; }
+function fmtDate(iso){
+  const d = new Date(iso);
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function scenarioSummaryHtml(scenarioId){
+  if(!scenarioId) return '';
+  const scn = lsGet(LS_KEYS.scenarios, []).find(s=>s.id===scenarioId);
+  if(!scn) return '';
+  return `<div class="g-scenario">📎 ${escapeHtml(scn.name)} — 2100년 +${scn.results.tempAt2100}°C / ${scn.results.co2At2100}ppm</div>`;
+}
+
+function renderGallery(){
+  const list = lsGet(LS_KEYS.submissions, []);
+  const grid = document.getElementById('galleryGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">📭 아직 제출된 결과물이 없습니다.<br><a href="#submit">지금 제출하러 가기 →</a></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(s=>`
+    <div class="card card-hover gallery-card" data-id="${s.id}">
+      <div class="g-head">
+        <b>${escapeHtml(s.group)}</b>
+        <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
+      </div>
+      <div class="g-preview">${escapeHtml(s.content)}</div>
+      ${scenarioSummaryHtml(s.scenarioId)}
+      <div class="g-time">${escapeHtml(s.author)} · ${fmtDate(s.createdAt)}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.gallery-card').forEach(card=>{
+    card.addEventListener('click', ()=>openSubmissionModal(card.dataset.id));
+  });
+}
+
+function renderSubmitBoard(){
+  const list = lsGet(LS_KEYS.submissions, []);
+  const grid = document.getElementById('submitBoardGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">아직 제출물이 없습니다.</div>`;
+    return;
+  }
+  const feedbacks = lsGet(LS_KEYS.feedback, []);
+  grid.innerHTML = list.map(s=>{
+    const count = feedbacks.filter(f=>f.submissionId===s.id).length;
+    return `
+    <div class="card card-hover gallery-card" data-id="${s.id}">
+      <div class="g-head">
+        <b>${escapeHtml(s.group)}</b>
+        <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
+      </div>
+      <div class="g-preview">${escapeHtml(s.content)}</div>
+      <div class="g-time">${escapeHtml(s.author)} · 💬 피드백 ${count}개</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.gallery-card').forEach(card=>{
+    card.addEventListener('click', ()=>openSubmissionModal(card.dataset.id));
+  });
+}
+
+const FEEDBACK_TAGS = ['근거가 명확해요', '실천 가능해요', '더 설명이 필요해요'];
+
+function openSubmissionModal(id){
+  const sub = lsGet(LS_KEYS.submissions, []).find(s=>s.id===id);
+  if(!sub) return;
+  const feedbacks = lsGet(LS_KEYS.feedback, []).filter(f=>f.submissionId===id);
+  openModal(`
+    <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
+    <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)} · ${escapeHtml(sub.author)}</h2>
+    <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
+    <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
+    ${scenarioSummaryHtml(sub.scenarioId)}
+    <hr class="sep">
+    <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">상호 피드백</h3>
+    <div id="modalFeedbackList">${feedbacks.length? feedbacks.map(fbHtml).join('') : '<p style="color:var(--gray-500);font-size:13.5px;">아직 피드백이 없습니다.</p>'}</div>
+    <hr class="sep">
+    <div class="form-row"><label>작성 모둠</label>
+      <select id="fbGroup">${SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('')}</select>
+    </div>
+    <div class="tag-choice" id="fbTags">${FEEDBACK_TAGS.map(t=>`<button type="button" data-tag="${t}">${t}</button>`).join('')}</div>
+    <div class="form-row"><textarea id="fbContent" placeholder="따뜻하고 구체적인 피드백을 남겨주세요"></textarea></div>
+    <button class="btn btn-primary" id="fbSubmit" style="width:100%;">피드백 남기기</button>
+  `);
+
+  const selectedTags = new Set();
+  document.getElementById('fbTags').querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      btn.classList.toggle('active');
+      if(selectedTags.has(btn.dataset.tag)) selectedTags.delete(btn.dataset.tag); else selectedTags.add(btn.dataset.tag);
+    });
+  });
+  document.getElementById('fbSubmit').addEventListener('click', ()=>{
+    const content = document.getElementById('fbContent').value.trim();
+    if(!content){ showToast('피드백 내용을 입력해주세요.'); return; }
+    const fb = {
+      id: genId('fb'), submissionId: id, group: document.getElementById('fbGroup').value,
+      tags: Array.from(selectedTags), content, createdAt: new Date().toISOString()
+    };
+    const all = lsGet(LS_KEYS.feedback, []);
+    all.unshift(fb);
+    if(lsSet(LS_KEYS.feedback, all)){
+      showToast('피드백이 등록되었습니다.');
+      openSubmissionModal(id);
+      renderSubmitBoard();
+    }
+  });
+}
+function fbHtml(f){
+  return `<div class="feedback-item">
+    <div class="f-head"><span>${escapeHtml(f.group)}</span>${f.tags.map(t=>`<span class="badge">${t}</span>`).join('')}</div>
+    <p style="font-size:14px;">${escapeHtml(f.content)}</p>
+  </div>`;
+}
+
+/* -------------------- 갤러리/게시판 전체 내보내기 & 초기화 -------------------- */
+document.getElementById('btnExportAll').addEventListener('click', exportAllData);
+document.getElementById('btnExportJson').addEventListener('click', exportAllData);
+function exportAllData(){
+  const data = {
+    submissions: lsGet(LS_KEYS.submissions, []),
+    scenarios: lsGet(LS_KEYS.scenarios, []),
+    feedback: lsGet(LS_KEYS.feedback, []),
+    exportedAt: new Date().toISOString()
+  };
+  downloadBlob(JSON.stringify(data, null, 2), `기후탐구_전체데이터_${Date.now()}.json`);
+  showToast('내보내기가 완료되었습니다.');
+}
+document.getElementById('btnImportJson').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.submissions) lsSet(LS_KEYS.submissions, data.submissions);
+      if(data.scenarios) lsSet(LS_KEYS.scenarios, data.scenarios);
+      if(data.feedback) lsSet(LS_KEYS.feedback, data.feedback);
+      showToast('가져오기가 완료되었습니다.');
+      renderGallery(); renderSubmitBoard(); renderScenarioList(); renderScenarioSelectOptions();
+    }catch(err){
+      showToast('JSON 파일을 읽을 수 없습니다.');
+    }
+  };
+  reader.readAsText(file);
+});
+document.getElementById('btnResetAll').addEventListener('click', ()=>{
+  if(!confirm('제출물·시나리오·피드백을 모두 삭제합니다. 계속할까요?')) return;
+  [LS_KEYS.submissions, LS_KEYS.scenarios, LS_KEYS.feedback, LS_KEYS.draft].forEach(k=>localStorage.removeItem(k));
+  state.compareIds = [];
+  showToast('모든 데이터가 초기화되었습니다.');
+  renderGallery(); renderSubmitBoard(); renderScenarioList(); renderScenarioSelectOptions();
+});
+
+/* ============================================================================
+   15. 초기화
+   ============================================================================ */
+function init(){
+  renderHome();
+  buildPresets();
+  buildSliders();
+  recompute();
+  renderEvalAccordion();
+  renderResources();
+  initSubmitForm();
+  renderScenarioList();
+  applyRoute();
+  renderSimulatorResults();
+
+  const savedProgress = lsGet(LS_KEYS.progress, null);
+  if(savedProgress && savedProgress.stage && !parseHash().sub){
+    state.guideTab = savedProgress.stage;
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
