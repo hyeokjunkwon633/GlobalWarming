@@ -92,6 +92,10 @@ button,input,textarea,select{font-size:16px;}
   .nav-links{display:none;}
   .nav-toggle{display:flex;}
 }
+.nav-user-mini{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-500);margin-left:8px;white-space:nowrap;}
+.nav-user-mini button{border:1px solid var(--gray-200);background:#fff;border-radius:6px;padding:4px 10px;font-size:12.5px;color:var(--gray-500);min-height:auto;}
+.nav-user-mini button:hover{color:var(--blue-700);border-color:var(--blue-500);}
+@media (max-width:640px){ .nav-user-mini span{display:none;} }
 
 /* ============================================================
    2. 공용 레이아웃 유틸
@@ -399,6 +403,21 @@ input[type=range]::-moz-range-thumb{
 
 footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-align:center;color:var(--gray-500);font-size:13px;}
 
+/* ============================================================
+   8. 로그인 / 참여 신청 게이트 (Google 로그인 + 교사 승인)
+   ============================================================ */
+.gate-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;}
+.gate-box{width:100%;max-width:420px;border:1px solid var(--gray-200);border-radius:12px;background:#fff;padding:32px;text-align:center;}
+.gate-box h1{font-size:21px;font-weight:800;margin-bottom:8px;}
+.gate-box p.desc{color:var(--gray-500);font-size:14px;margin-bottom:22px;line-height:1.6;}
+.gate-box .form-row{text-align:left;}
+.gate-icon{font-size:40px;margin-bottom:14px;}
+.btn-google{width:100%;background:#fff;color:var(--gray-900);border:1px solid var(--gray-200);gap:10px;}
+.btn-google:hover{background:var(--blue-50);}
+.btn-google svg{width:18px;height:18px;}
+.gate-note{margin-top:18px;padding-top:16px;border-top:1px solid var(--gray-200);font-size:12.5px;color:var(--gray-500);}
+.gate-error{color:var(--warm);font-size:13px;margin-top:10px;min-height:18px;}
+
 @media (max-width:480px){
   .metric-cards{grid-template-columns:1fr 1fr;}
   .section-title{font-size:22px;}
@@ -407,6 +426,67 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
 </head>
 <body>
 
+<!-- ============================================================
+     인증 게이트 — 로그인 전/승인 대기/반려 상태에는 이것만 보임
+     (메인 화면의 "학생/교사" 선택은 index.html·teacher.html 중 어느 페이지로
+      이동할지 정할 뿐, 역할을 부여하지 않습니다. 실제 역할·승인 여부는 항상
+      Firestore roles/enrollments 컬렉션으로 판별합니다.)
+     ============================================================ -->
+<div class="gate-wrap" id="gateLoginView">
+  <div class="gate-box">
+    <div class="gate-icon">🌍</div>
+    <h1>학생용 탐구 사이트</h1>
+    <p class="desc">Google 계정으로 로그인해야 탐구 안내·시뮬레이터·자료실·제출 기능을 이용할 수 있습니다. 처음 로그인하면 선생님께 참여 신청을 보내게 됩니다.</p>
+    <button type="button" class="btn btn-google" id="btnGoogleLogin">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.9 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.9 5.5 29.7 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.9 5.5 29.7 3 24 3 16 3 9.1 7.6 6.3 14.7z"/><path fill="#4CAF50" d="M24 45c5.6 0 10.7-2.1 14.5-5.6l-6.7-5.7C29.7 35.6 27 36.5 24 36.5c-5.2 0-9.6-3.1-11.3-7.6l-6.6 5.1C9 40.4 16 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.4-2.4 4.4-4.5 5.8l6.7 5.7C41.5 36 45 30.6 45 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
+      Google 계정으로 로그인
+    </button>
+    <div class="gate-error" id="gateLoginError" role="alert"></div>
+    <div class="gate-note">지도교사: 권혁준 (hyeokjunkwon63@gmail.com)</div>
+  </div>
+</div>
+
+<div class="gate-wrap" id="gateApplyView" hidden>
+  <div class="gate-box">
+    <div class="gate-icon">✋</div>
+    <h1>참여 신청</h1>
+    <p class="desc">이름과 모둠을 확인하고 선생님께 참여 신청을 보내세요. 승인 후 수업 자료를 이용할 수 있습니다.</p>
+    <form id="applyForm">
+      <div class="form-row">
+        <label for="applyName">이름</label>
+        <input type="text" id="applyName" placeholder="실명을 입력하세요" required>
+      </div>
+      <div class="form-row">
+        <label for="applyGroup">모둠</label>
+        <select id="applyGroup"></select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;" id="applySubmitBtn">참여 신청 보내기</button>
+    </form>
+    <div class="gate-note">
+      다른 계정으로 로그인하고 싶다면 <button type="button" class="btn btn-ghost btn-sm" style="padding:0 6px;min-height:auto;" data-signout>로그아웃</button>
+    </div>
+  </div>
+</div>
+
+<div class="gate-wrap" id="gatePendingView" hidden>
+  <div class="gate-box">
+    <div class="gate-icon">⏳</div>
+    <h1>승인 대기중</h1>
+    <p class="desc">참여 신청을 보냈습니다. 선생님이 승인하면 자동으로 수업 자료 화면으로 전환됩니다.<br>신청 모둠: <b id="pendingGroupLabel"></b></p>
+    <button type="button" class="btn btn-ghost" style="width:100%;" data-signout>로그아웃</button>
+  </div>
+</div>
+
+<div class="gate-wrap" id="gateRejectedView" hidden>
+  <div class="gate-box">
+    <div class="gate-icon">🚫</div>
+    <h1>참여 신청이 반려되었습니다</h1>
+    <p class="desc">선생님께 문의해주세요. 선생님이 다시 대기 상태로 바꿔주면 재신청 화면이 표시됩니다.</p>
+    <button type="button" class="btn btn-ghost" style="width:100%;" data-signout>로그아웃</button>
+  </div>
+</div>
+
+<div id="appRoot" hidden>
 <!-- ============================================================
      내비게이션
      ============================================================ -->
@@ -421,6 +501,10 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
       <li><a href="#gallery" data-page="gallery">결과물 갤러리</a></li>
       <li><a href="#submit" data-page="submit">과제 제출</a></li>
     </ul>
+    <div class="nav-user-mini">
+      <span data-user-name></span>
+      <button type="button" data-signout>로그아웃</button>
+    </div>
     <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navMobilePanel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
@@ -744,7 +828,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
             <select id="fGroup"></select>
           </div>
           <div class="form-row">
-            <label for="fAuthor">이름</label>
+            <label for="fAuthor">이름 (Google 로그인으로 확인됨)</label>
             <input type="text" id="fAuthor" placeholder="이름을 입력하세요" required>
           </div>
           <div class="form-row">
@@ -801,8 +885,9 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
     <div id="modalContent"></div>
   </div>
 </div>
+</div><!-- /#appRoot -->
 
-<!-- 토스트 -->
+<!-- 토스트 (게이트 화면에서도 보여야 하므로 #appRoot 밖에 둡니다) -->
 <div class="toast-root" id="toastRoot"></div>
 
 <script type="module">
@@ -813,7 +898,9 @@ import {
   LS_KEYS, lsGet, lsSet, genId, escapeHtml, showToast, downloadBlob,
   addSubmission, addFeedback, subscribeBoard, subscribeFeedback,
   CO2_BACKUP, TEMP_BACKUP, buildCo2BackupCsv, buildTempBackupCsv,
-  parseCo2Csv, parseTempCsv, matchByYear, pearsonR
+  parseCo2Csv, parseTempCsv, matchByYear, pearsonR,
+  auth, signInWithGoogle, signOutUser, onAuthChanged,
+  subscribeMyEnrollment, requestEnrollment
 } from './common.js';
 
 /* -- 계산식 정합성 자체 점검 (콘솔) : 기본값 기준 2100년 ΔT 2.5~3.5°C / CO2 600~700ppm -- */
@@ -1730,11 +1817,17 @@ const fScenario = document.getElementById('fScenario');
 const fContent = document.getElementById('fContent');
 const typeHint = document.getElementById('typeHint');
 
-function initSubmitForm(){
+function initSubmitForm(enrollment){
   fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
   renderScenarioSelectOptions();
   updateTypeHint();
-  loadDraft();
+  loadDraft(enrollment);
+  if(enrollment && enrollment.displayName){
+    // Google 로그인으로 확인된 이름을 그대로 사용합니다(다른 학생 이름 도용 방지).
+    fAuthor.value = enrollment.displayName;
+    fAuthor.readOnly = true;
+    fAuthor.title = 'Google 로그인으로 확인된 이름입니다.';
+  }
 }
 function renderScenarioSelectOptions(){
   const list = lsGet(LS_KEYS.scenarios, []);
@@ -1758,14 +1851,16 @@ function scheduleDraftSave(){
   }, 400);
 }
 [fGroup, fAuthor, fType, fScenario, fContent].forEach(el=>el.addEventListener('input', scheduleDraftSave));
-function loadDraft(){
+function loadDraft(enrollment){
   const draft = lsGet(LS_KEYS.draft, null);
-  if(!draft) return;
-  fGroup.value = draft.group || SITE_DATA.groups[0];
-  fAuthor.value = draft.author || '';
-  fType.value = draft.type || 'policy';
-  fScenario.value = draft.scenarioId || '';
-  fContent.value = draft.content || '';
+  if(draft){
+    fGroup.value = draft.group || (enrollment && enrollment.group) || SITE_DATA.groups[0];
+    fType.value = draft.type || 'policy';
+    fScenario.value = draft.scenarioId || '';
+    fContent.value = draft.content || '';
+  }else if(enrollment && enrollment.group){
+    fGroup.value = enrollment.group;
+  }
   updateTypeHint();
 }
 
@@ -1924,9 +2019,9 @@ function fbHtml(f){
 }
 
 /* ============================================================================
-   13. 초기화
+   13. 초기화 (승인된 학생으로 확인된 뒤 인증 게이트가 1회 호출합니다 — §14)
    ============================================================================ */
-function init(){
+function init(enrollment){
   renderHome();
   buildPresets();
   buildSliders();
@@ -1934,7 +2029,7 @@ function init(){
   renderEvalAccordion();
   renderResources();
   initCorrelationActivity();
-  initSubmitForm();
+  initSubmitForm(enrollment);
   renderScenarioList();
   applyRoute();
   renderSimulatorResults();
@@ -1944,7 +2039,7 @@ function init(){
     state.guideTab = savedProgress.stage;
   }
 
-  // Firestore 실시간 구독 시작 (로그인 불필요 — 공개 컬렉션만 구독)
+  // Firestore 실시간 구독 시작 (승인된 학생/교사만 규칙상 읽기 허용됨 — §7)
   subscribeBoard((docs)=>{
     state.boardCache = docs;
     if(state.page === 'gallery') renderGallery();
@@ -1957,7 +2052,98 @@ function init(){
     if(state.openModalId) openSubmissionModal(state.openModalId);
   });
 }
-document.addEventListener('DOMContentLoaded', init);
+
+/* ============================================================================
+   14. 인증 게이트 — Google 로그인 + 교사 승인 (사이트 전체 잠금)
+   ----------------------------------------------------------------------------
+   로그인 전에는 appRoot(내비게이션·본문 전체)가 hidden 상태이며, 아래 4가지
+   게이트 화면 중 하나만 보입니다: 로그인 전 / 참여 신청 전 / 승인 대기중 / 반려됨.
+   교사가 승인하면(status:'approved') 실시간으로 자동 전환되어 init()이 1회
+   호출되고 이후로는 appRoot가 계속 보입니다.
+   ============================================================================ */
+const gateViews = {
+  login: document.getElementById('gateLoginView'),
+  apply: document.getElementById('gateApplyView'),
+  pending: document.getElementById('gatePendingView'),
+  rejected: document.getElementById('gateRejectedView')
+};
+const appRoot = document.getElementById('appRoot');
+function showGate(key){
+  Object.entries(gateViews).forEach(([k, el])=>{ if(el) el.hidden = (k !== key); });
+  appRoot.hidden = true;
+}
+function showApp(){
+  Object.values(gateViews).forEach(el=>{ if(el) el.hidden = true; });
+  appRoot.hidden = false;
+}
+
+document.getElementById('btnGoogleLogin').addEventListener('click', async ()=>{
+  const errorEl = document.getElementById('gateLoginError');
+  errorEl.textContent = '';
+  try{
+    await signInWithGoogle();
+    // 로그인 성공 시 onAuthChanged가 화면 전환을 처리합니다.
+  }catch(err){
+    console.error(err);
+    errorEl.textContent = '로그인에 실패했습니다. 다시 시도해주세요.';
+  }
+});
+
+document.querySelectorAll('[data-signout]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    signOutUser().finally(()=>location.reload());
+  });
+});
+
+document.getElementById('applyGroup').innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+document.getElementById('applyForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const user = auth.currentUser;
+  if(!user) return;
+  const displayName = document.getElementById('applyName').value.trim();
+  const group = document.getElementById('applyGroup').value;
+  if(!displayName){ showToast('이름을 입력해주세요.'); return; }
+  const btn = document.getElementById('applySubmitBtn');
+  btn.disabled = true;
+  try{
+    await requestEnrollment({ uid: user.uid, email: user.email || '', displayName, group });
+    showToast('참여 신청을 보냈습니다. 선생님 승인을 기다려주세요.');
+  }catch(err){
+    // requestEnrollment 내부에서 이미 오류 토스트를 표시합니다.
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+let appInited = false;
+let unsubEnrollment = null;
+onAuthChanged((user)=>{
+  if(unsubEnrollment){ unsubEnrollment(); unsubEnrollment = null; }
+  if(!user){
+    showGate('login');
+    return;
+  }
+  document.getElementById('applyName').value = user.displayName || '';
+  unsubEnrollment = subscribeMyEnrollment(user.uid, (enrollment)=>{
+    if(!enrollment){
+      showGate('apply');
+      return;
+    }
+    if(enrollment.status === 'approved'){
+      document.querySelectorAll('[data-user-name]').forEach(el=>{ el.textContent = enrollment.displayName || user.displayName || ''; });
+      if(!appInited){
+        appInited = true;
+        init(enrollment);
+      }
+      showApp();
+    }else if(enrollment.status === 'rejected'){
+      showGate('rejected');
+    }else{
+      document.getElementById('pendingGroupLabel').textContent = enrollment.group || '';
+      showGate('pending');
+    }
+  });
+});
 </script>
 </body>
 </html>

@@ -117,6 +117,25 @@ hr.sep{border:none;border-top:1px solid var(--gray-200);margin:28px 0;}
 .readonly-list .r-row:last-child{border-bottom:none;}
 .readonly-list .r-key{flex:0 0 110px;color:var(--gray-500);font-weight:700;}
 
+/* Google 로그인 / 권한 없음 화면 */
+.btn-google{width:100%;background:#fff;color:var(--gray-900);border:1px solid var(--gray-200);gap:10px;}
+.btn-google:hover{background:var(--blue-50);}
+.btn-google svg{width:18px;height:18px;}
+.uid-box{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#FAFAF9;border:1px solid var(--gray-200);border-radius:8px;padding:10px 12px;word-break:break-all;margin:4px 0 12px;}
+
+/* 학생 승인 관리 */
+.pending-item{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--gray-200);padding:12px 0;flex-wrap:wrap;}
+.pending-item:first-child{border-top:none;}
+.pending-item .p-info{font-size:13.5px;}
+.pending-item .p-info b{font-size:14px;}
+.pending-item .p-info span{color:var(--gray-500);}
+.pending-item .p-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.pending-item select{border:1px solid var(--gray-200);border-radius:6px;padding:6px 8px;font-family:inherit;min-height:36px;}
+.roster-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.roster-table th,.roster-table td{border-bottom:1px solid var(--gray-200);padding:8px;text-align:left;vertical-align:middle;}
+.roster-table th{color:var(--gray-500);font-weight:700;font-size:12.5px;}
+.roster-table select{border:1px solid var(--gray-200);border-radius:6px;padding:4px 6px;font-family:inherit;}
+
 footer.site-footer{border-top:1px solid var(--gray-200);padding:28px 0;text-align:center;color:var(--gray-500);font-size:12.5px;}
 </style>
 </head>
@@ -128,23 +147,39 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:28px 0;text-alig
 <div class="login-wrap" id="loginView">
   <div class="login-box">
     <h1>👩‍🏫 교사용 대시보드</h1>
-    <p class="desc">등록된 교사 계정으로 로그인해야 실명이 포함된 제출 현황을 볼 수 있습니다.</p>
-    <form id="loginForm">
-      <div class="form-row">
-        <label for="loginEmail">이메일</label>
-        <input type="email" id="loginEmail" autocomplete="username" required>
-      </div>
-      <div class="form-row">
-        <label for="loginPassword">비밀번호</label>
-        <input type="password" id="loginPassword" autocomplete="current-password" required>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;" id="loginSubmitBtn">로그인</button>
-      <div class="login-error" id="loginError" role="alert"></div>
-    </form>
+    <p class="desc">미리 교사로 등록된 Google 계정으로 로그인해야 실명이 포함된 제출 현황을 볼 수 있습니다.</p>
+    <button type="button" class="btn btn-google" id="btnGoogleLogin">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.9 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.9 5.5 29.7 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.9 5.5 29.7 3 24 3 16 3 9.1 7.6 6.3 14.7z"/><path fill="#4CAF50" d="M24 45c5.6 0 10.7-2.1 14.5-5.6l-6.7-5.7C29.7 35.6 27 36.5 24 36.5c-5.2 0-9.6-3.1-11.3-7.6l-6.6 5.1C9 40.4 16 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.4-2.4 4.4-4.5 5.8l6.7 5.7C41.5 36 45 30.6 45 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
+      Google 계정으로 로그인
+    </button>
+    <div class="login-error" id="loginError" role="alert"></div>
     <div class="login-note">
-      회원가입 화면은 없습니다. 계정은 Firebase 콘솔에서 미리 생성한 교사 계정 1개만 사용합니다.
-      비밀번호를 잊었다면 <button type="button" id="btnForgotPw" class="btn btn-ghost btn-sm" style="padding:0 6px;min-height:auto;">재설정 메일 보내기</button>
+      회원가입 화면은 없습니다. Firebase 콘솔에서 관리자가 미리 등록한 교사 계정만 대시보드에
+      들어갈 수 있습니다. 등록되지 않은 계정으로 로그인하면 안내 화면이 표시됩니다.
     </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     권한 없음 화면 (로그인은 했지만 교사로 등록되지 않은 경우)
+     ============================================================ -->
+<div class="login-wrap" id="noAccessView" hidden>
+  <div class="login-box" style="max-width:460px;">
+    <h1>🚫 교사 권한이 없습니다</h1>
+    <p class="desc">이 Google 계정은 아직 교사로 등록되지 않았습니다. 관리자에게 아래 정보를 전달해 Firestore <code>roles</code> 컬렉션에 등록을 요청하세요.</p>
+    <div class="form-row">
+      <label>로그인한 이메일</label>
+      <div class="uid-box" id="naEmail"></div>
+    </div>
+    <div class="form-row">
+      <label>사용자 UID (roles 문서 ID로 사용)</label>
+      <div class="uid-box" id="naUid"></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--gray-500);margin-bottom:16px;">
+      관리자는 Firebase 콘솔 → Firestore Database → <code>roles</code> 컬렉션에 위 UID를 문서 ID로 하는
+      문서를 만들고 <code>{ role:'teacher', active:true, classes:[...] }</code> 필드를 입력해야 합니다.
+    </p>
+    <button type="button" class="btn btn-ghost" style="width:100%;" data-signout>로그아웃</button>
   </div>
 </div>
 
@@ -157,12 +192,32 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:28px 0;text-alig
       <div class="nav-brand">🌍 <span>지구온난화</span> 탐구실 · 교사용</div>
       <div class="nav-user">
         <span id="navUserEmail"></span>
-        <button class="btn btn-ghost btn-sm" id="btnLogout">로그아웃</button>
+        <button class="btn btn-ghost btn-sm" data-signout>로그아웃</button>
       </div>
     </div>
   </nav>
 
   <main class="container section">
+    <span class="eyebrow">학생 계정 관리</span>
+    <h1 class="section-title">참여 승인 대기 <span class="badge badge-mid" id="pendingCountBadge">0건</span></h1>
+    <p class="section-desc">학생이 Google 로그인 후 참여 신청을 보내면 여기 표시됩니다. 모둠을 확인하고 승인하세요.</p>
+    <div class="card" id="pendingList" style="margin-bottom:16px;"></div>
+
+    <details style="margin-bottom:32px;">
+      <summary style="cursor:pointer;font-weight:700;font-size:14.5px;color:var(--blue-700);margin-bottom:10px;">전체 학생 명단 보기 (승인·반려 포함)</summary>
+      <div class="card" style="padding:0;overflow-x:auto;margin-top:10px;">
+        <table class="roster-table" id="rosterTable">
+          <thead>
+            <tr><th>이름</th><th>이메일</th><th>모둠</th><th>상태</th><th>관리</th></tr>
+          </thead>
+          <tbody id="rosterTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="rosterEmptyState" hidden>📭 아직 신청한 학생이 없습니다.</div>
+      </div>
+    </details>
+
+    <hr class="sep">
+
     <span class="eyebrow">실시간 제출 현황</span>
     <h1 class="section-title">모둠별 참여 현황</h1>
     <p class="section-desc">학생이 제출하면 이 화면에 실시간으로 반영됩니다. 실명이 포함된 데이터이므로 로그인한 교사만 볼 수 있습니다.</p>
@@ -238,14 +293,17 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:28px 0;text-alig
 <script type="module">
 'use strict';
 import {
-  SITE_DATA, TEACHER_EMAIL, escapeHtml, showToast, genId,
-  teacherLogin, teacherLogout, onTeacherAuthChanged, teacherResetPassword,
+  SITE_DATA, escapeHtml, showToast, genId,
+  signInWithGoogle, signOutUser, onAuthChanged, subscribeMyRole,
+  subscribeAllEnrollments, setEnrollmentStatus,
   subscribePrivateSubmissions, subscribeFeedback, deleteFeedbackDoc,
   exportAllDataJson, exportSubmissionsCsv, resetAllRemoteData
 } from './common.js';
 
 const state = {
   user: null,
+  role: null,
+  enrollments: [],
   privateCache: [],
   feedbackCache: [],
   filterGroup: '',
@@ -253,66 +311,71 @@ const state = {
   sortOrder: 'desc',
   openModalId: null
 };
-let unsubPrivate = null, unsubFeedback = null;
+let unsubPrivate = null, unsubFeedback = null, unsubRole = null, unsubEnrollments = null;
 
-/* -------------------- 로그인 게이트 -------------------- */
+/* -------------------- 로그인 게이트 (Google 로그인 + roles/{uid} 확인) -------------------- */
 const loginView = document.getElementById('loginView');
+const noAccessView = document.getElementById('noAccessView');
 const dashboardView = document.getElementById('dashboardView');
-const loginForm = document.getElementById('loginForm');
 const loginError = document.getElementById('loginError');
-const loginSubmitBtn = document.getElementById('loginSubmitBtn');
 
-loginForm.addEventListener('submit', async (e)=>{
-  e.preventDefault();
+document.getElementById('btnGoogleLogin').addEventListener('click', async ()=>{
   loginError.textContent = '';
-  loginSubmitBtn.disabled = true;
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
   try{
-    await teacherLogin(email, password);
-    // 로그인 성공 시 onTeacherAuthChanged가 대시보드 전환을 처리합니다.
+    await signInWithGoogle();
+    // 로그인 성공 시 onAuthChanged가 화면 전환을 처리합니다.
   }catch(err){
-    loginError.textContent = '로그인에 실패했습니다. 이메일/비밀번호를 확인해주세요.';
     console.error(err);
-  }finally{
-    loginSubmitBtn.disabled = false;
+    loginError.textContent = '로그인에 실패했습니다. 다시 시도해주세요.';
   }
 });
 
-document.getElementById('btnForgotPw').addEventListener('click', async ()=>{
-  const email = document.getElementById('loginEmail').value.trim() || TEACHER_EMAIL;
-  if(!email){ showToast('이메일을 먼저 입력해주세요.'); return; }
-  try{
-    await teacherResetPassword(email);
-    showToast(`${email} 주소로 비밀번호 재설정 메일을 보냈습니다.`);
-  }catch(err){
-    console.error(err);
-    showToast('재설정 메일 발송에 실패했습니다.');
-  }
-});
-
-document.getElementById('btnLogout').addEventListener('click', ()=>{
-  teacherLogout();
-});
-
-onTeacherAuthChanged((user)=>{
-  state.user = user;
-  if(user){
-    loginView.hidden = true;
-    dashboardView.hidden = false;
-    document.getElementById('navUserEmail').textContent = user.email || '';
-    initDashboardOnce();
-    startSubscriptions();
-  }else{
+document.querySelectorAll('[data-signout]').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    if(unsubRole){ unsubRole(); unsubRole = null; }
+    if(unsubEnrollments){ unsubEnrollments(); unsubEnrollments = null; }
     stopSubscriptions();
-    dashboardView.hidden = true;
-    loginView.hidden = false;
-    loginForm.reset();
+    await signOutUser();
+  });
+});
+
+function showView(view){
+  [loginView, noAccessView, dashboardView].forEach(v=>{ v.hidden = (v !== view); });
+}
+
+onAuthChanged((user)=>{
+  state.user = user;
+  if(unsubRole){ unsubRole(); unsubRole = null; }
+  if(!user){
+    stopSubscriptions();
+    if(unsubEnrollments){ unsubEnrollments(); unsubEnrollments = null; }
+    showView(loginView);
+    return;
   }
+  unsubRole = subscribeMyRole(user.uid, (role)=>{
+    state.role = role;
+    const isActiveTeacher = !!(role && role.role === 'teacher' && role.active === true);
+    if(isActiveTeacher){
+      showView(dashboardView);
+      document.getElementById('navUserEmail').textContent = user.email || '';
+      initDashboardOnce();
+      startSubscriptions();
+    }else{
+      stopSubscriptions();
+      document.getElementById('naEmail').textContent = user.email || '(이메일 없음)';
+      document.getElementById('naUid').textContent = user.uid;
+      showView(noAccessView);
+    }
+  });
 });
 
 function startSubscriptions(){
   if(unsubPrivate || unsubFeedback) return; // 중복 구독 방지
+  unsubEnrollments = subscribeAllEnrollments((docs)=>{
+    state.enrollments = docs;
+    renderPendingList();
+    renderRoster();
+  });
   unsubPrivate = subscribePrivateSubmissions((docs)=>{
     state.privateCache = docs;
     renderGroupSummary();
@@ -329,8 +392,93 @@ function startSubscriptions(){
 function stopSubscriptions(){
   if(unsubPrivate){ unsubPrivate(); unsubPrivate = null; }
   if(unsubFeedback){ unsubFeedback(); unsubFeedback = null; }
+  if(unsubEnrollments){ unsubEnrollments(); unsubEnrollments = null; }
   state.privateCache = [];
   state.feedbackCache = [];
+  state.enrollments = [];
+}
+
+/* -------------------- 학생 참여 승인 관리 -------------------- */
+function statusBadge(status){
+  if(status === 'approved') return '<span class="badge badge-cool">승인됨</span>';
+  if(status === 'rejected') return '<span class="badge badge-danger">반려됨</span>';
+  return '<span class="badge badge-mid">대기중</span>';
+}
+function renderPendingList(){
+  const list = state.enrollments.filter(e=>e.status === 'pending');
+  document.getElementById('pendingCountBadge').textContent = `${list.length}건`;
+  const container = document.getElementById('pendingList');
+  if(list.length === 0){
+    container.innerHTML = '<p style="color:var(--gray-500);font-size:13.5px;padding:6px 0;">대기 중인 참여 신청이 없습니다.</p>';
+    return;
+  }
+  container.innerHTML = list.map(e=>`
+    <div class="pending-item" data-uid="${e.id}">
+      <div class="p-info"><b>${escapeHtml(e.displayName || '(이름 없음)')}</b><br><span>${escapeHtml(e.email || '')}</span></div>
+      <div class="p-actions">
+        <select data-group-select>${SITE_DATA.groups.map(g=>`<option value="${g}" ${g===e.group?'selected':''}>${g}</option>`).join('')}</select>
+        <button type="button" class="btn btn-primary btn-sm" data-approve>승인</button>
+        <button type="button" class="btn btn-danger btn-sm" data-reject>반려</button>
+      </div>
+    </div>
+  `).join('');
+  container.querySelectorAll('.pending-item').forEach(item=>{
+    const uid = item.dataset.uid;
+    const groupSel = item.querySelector('[data-group-select]');
+    item.querySelector('[data-approve]').addEventListener('click', async (e)=>{
+      e.target.disabled = true;
+      try{
+        await setEnrollmentStatus(uid, 'approved', { group: groupSel.value });
+        showToast('학생을 승인했습니다.');
+      }finally{ e.target.disabled = false; }
+    });
+    item.querySelector('[data-reject]').addEventListener('click', async (e)=>{
+      e.target.disabled = true;
+      try{
+        await setEnrollmentStatus(uid, 'rejected');
+        showToast('참여 신청을 반려했습니다.');
+      }finally{ e.target.disabled = false; }
+    });
+  });
+}
+function renderRoster(){
+  const tbody = document.getElementById('rosterTableBody');
+  const emptyState = document.getElementById('rosterEmptyState');
+  const list = state.enrollments;
+  if(list.length === 0){
+    tbody.innerHTML = '';
+    emptyState.hidden = false;
+    return;
+  }
+  emptyState.hidden = true;
+  tbody.innerHTML = list.map(e=>`
+    <tr data-uid="${e.id}">
+      <td>${escapeHtml(e.displayName || '')}</td>
+      <td>${escapeHtml(e.email || '')}</td>
+      <td><select data-group-select>${SITE_DATA.groups.map(g=>`<option value="${g}" ${g===e.group?'selected':''}>${g}</option>`).join('')}</select></td>
+      <td>${statusBadge(e.status)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${e.status !== 'approved' ? '<button type="button" class="btn btn-secondary btn-sm" data-set-approved>승인</button>' : ''}
+        ${e.status !== 'rejected' ? '<button type="button" class="btn btn-danger btn-sm" data-set-rejected>반려</button>' : ''}
+        ${e.status !== 'pending' ? '<button type="button" class="btn btn-ghost btn-sm" data-set-pending>대기로</button>' : ''}
+      </td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('tr').forEach(tr=>{
+    const uid = tr.dataset.uid;
+    const groupSel = tr.querySelector('[data-group-select]');
+    groupSel.addEventListener('change', async ()=>{
+      const current = state.enrollments.find(e=>e.id===uid);
+      try{ await setEnrollmentStatus(uid, current?.status || 'pending', { group: groupSel.value }); showToast('모둠을 변경했습니다.'); }
+      catch(err){ /* 오류 토스트는 setEnrollmentStatus 내부에서 표시 */ }
+    });
+    const approveBtn = tr.querySelector('[data-set-approved]');
+    if(approveBtn) approveBtn.addEventListener('click', ()=>setEnrollmentStatus(uid, 'approved', { group: groupSel.value }));
+    const rejectBtn = tr.querySelector('[data-set-rejected]');
+    if(rejectBtn) rejectBtn.addEventListener('click', ()=>setEnrollmentStatus(uid, 'rejected'));
+    const pendingBtn = tr.querySelector('[data-set-pending]');
+    if(pendingBtn) pendingBtn.addEventListener('click', ()=>setEnrollmentStatus(uid, 'pending'));
+  });
 }
 
 /* -------------------- 대시보드 초기 세팅(1회) -------------------- */
@@ -422,7 +570,7 @@ function renderSubTable(){
         <td><b>${escapeHtml(s.group)}</b></td>
         <td>${escapeHtml(s.author)}</td>
         <td><span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span></td>
-        <td class="content-preview">${s.imageUrl ? '📷 ' : ''}${escapeHtml(s.content)}</td>
+        <td class="content-preview">${escapeHtml(s.content)}</td>
         <td>💬 ${count}</td>
         <td>${fmtDate(s.createdAt)}</td>
       </tr>
@@ -455,7 +603,6 @@ function openDetailModal(id){
     <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
     <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)} · ${escapeHtml(sub.author)}</h2>
     <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
-    ${sub.imageUrl ? `<img src="${escapeHtml(sub.imageUrl)}" alt="${escapeHtml(sub.group)} 제출 첨부 이미지" style="width:100%;border-radius:8px;margin-bottom:14px;display:block;">` : ''}
     <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
     ${snap ? `<div class="card" style="background:var(--blue-50);border-color:var(--blue-100);">
       <b>📎 첨부 시뮬레이션 결과${snap.name ? ' — ' + escapeHtml(snap.name) : ''}</b>

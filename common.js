@@ -13,16 +13,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getAnalytics, isSupported as analyticsIsSupported } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
 import {
-  getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot,
+  getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot,
   serverTimestamp, query, orderBy, getDocs, writeBatch
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
-  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  sendPasswordResetEmail
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import {
-  getStorage, ref as storageRef, uploadBytes, getDownloadURL
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js";
 
 // 기존 index.html(단일 파일 버전)에서 쓰던 것과 동일한 프로젝트 설정입니다.
 export const firebaseConfig = {
@@ -38,7 +34,6 @@ export const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const db = getAuthSafeFirestore();
 export const auth = getAuth(app);
-export const storage = getStorage(app);
 
 function getAuthSafeFirestore(){
   // Firestore 초기화 자체는 항상 시도합니다. 콘솔에서 Firestore Database를
@@ -51,8 +46,8 @@ function getAuthSafeFirestore(){
 // 않을 수 있어 isSupported()로 감싸 조용히 무시합니다.
 analyticsIsSupported().then((ok)=>{ if(ok) getAnalytics(app); }).catch(()=>{});
 
-// 교사 계정 이메일 — Firestore 보안 규칙에도 동일한 값을 하드코딩해야 합니다(§6).
-// 화면 표시(로그인 힌트 등)에만 사용하고, 실제 접근 제한은 Firestore 규칙이 담당합니다.
+// 지도교사 이메일 — 화면 표시(안내 문구 등)에만 사용합니다.
+// 실제 교사 권한은 더 이상 이메일로 판별하지 않고, Firestore의 roles/{uid} 문서로 판별합니다(§6).
 export const TEACHER_EMAIL = 'hyeokjunkwon63@gmail.com';
 
 /* ----------------------------------------------------------------------------
@@ -448,66 +443,18 @@ function friendlyFirestoreError(e){
   return '요청 처리 중 오류가 발생했습니다: ' + (e?.message || e);
 }
 
-/* ----------------------------------------------------------------------------
-   5-a. Firebase Storage — 제출 첨부 이미지
-   ----------------------------------------------------------------------------
-   Storage 경로: submissions/{submissionId}/{genId}_{원본파일명}
-   Firestore 문서에는 다운로드 URL(imageUrl)만 저장합니다(§6 storage.rules 참고).
-   ---------------------------------------------------------------------------- */
-export const IMAGE_UPLOAD_MAX_BYTES = 5 * 1024 * 1024; // 5MB
-export const IMAGE_UPLOAD_ACCEPT = 'image/*';
-
-function friendlyStorageError(e){
-  console.error(e);
-  if(e && e.code === 'storage/unauthorized') return '이미지 업로드 권한이 없습니다. (Storage 보안 규칙을 확인해주세요)';
-  if(e && e.code === 'storage/unknown') return 'Firebase Storage가 아직 활성화되지 않았을 수 있습니다. 선생님께 문의하세요.';
-  return '이미지 업로드 중 오류가 발생했습니다: ' + (e?.message || e);
-}
-
-/**
- * 이미지 파일을 Firebase Storage에 업로드하고 다운로드 URL을 반환합니다.
- * 용량(5MB)·형식(image/*) 검증을 먼저 수행합니다.
- * @param {string} submissionId
- * @param {File} file
- * @returns {Promise<string>} 다운로드 URL
- */
-export async function uploadSubmissionImage(submissionId, file){
-  if(!file.type || !file.type.startsWith('image/')){
-    const err = new Error('이미지 파일만 첨부할 수 있습니다.');
-    showToast(err.message);
-    throw err;
-  }
-  if(file.size > IMAGE_UPLOAD_MAX_BYTES){
-    const err = new Error('이미지 용량은 5MB 이하여야 합니다.');
-    showToast(err.message);
-    throw err;
-  }
-  try{
-    const path = `submissions/${submissionId}/${genId('img')}_${file.name}`;
-    const fileRef = storageRef(storage, path);
-    await uploadBytes(fileRef, file, { contentType: file.type });
-    return await getDownloadURL(fileRef);
-  }catch(e){
-    showToast(friendlyStorageError(e));
-    throw e;
-  }
-}
-
 /**
  * 제출 1건을 board(실명 없음) + private(실명 포함) 두 컬렉션에 동시 기록합니다.
- * 이미지를 첨부하는 경우, Storage 업로드 경로와 문서 id를 맞추기 위해 미리 생성한
- * id를 data.id로 전달할 수 있습니다(생략 시 이 함수가 새로 생성합니다).
- * @param {{id?:string, group:string, author:string, type:string, content:string, scenarioSnapshot:object|null, imageUrl?:string|null}} data
+ * @param {{group:string, author:string, type:string, content:string, scenarioSnapshot:object|null}} data
  * @returns {Promise<string>} 생성된 문서 id
  */
 export async function addSubmission(data){
-  const id = data.id || genId('sub');
+  const id = genId('sub');
   const base = {
     group: data.group,
     type: data.type,
     content: data.content,
     scenarioSnapshot: data.scenarioSnapshot || null,
-    imageUrl: data.imageUrl || null,
     createdAt: serverTimestamp()
   };
   try{
@@ -590,7 +537,7 @@ export function exportAllDataJson(privateSubmissions, feedback){
 
 /** 전체 내보내기(CSV) — 제출물만 간단한 표 형태로 저장합니다(채점용). */
 export function exportSubmissionsCsv(privateSubmissions){
-  const header = ['id','group','author','type','content','tempAt2100','co2At2100','imageUrl','createdAt'];
+  const header = ['id','group','author','type','content','tempAt2100','co2At2100','createdAt'];
   const esc = (v)=>{
     const s = (v ?? '').toString().replace(/"/g,'""');
     return `"${s}"`;
@@ -599,7 +546,7 @@ export function exportSubmissionsCsv(privateSubmissions){
     const snap = s.scenarioSnapshot;
     return [
       s.id, s.group, s.author, s.type, s.content,
-      snap?.results?.tempAt2100 ?? '', snap?.results?.co2At2100 ?? '', s.imageUrl ?? '',
+      snap?.results?.tempAt2100 ?? '', snap?.results?.co2At2100 ?? '',
       s.createdAt?.toDate ? s.createdAt.toDate().toISOString() : ''
     ].map(esc).join(',');
   });
@@ -628,17 +575,79 @@ export async function resetAllRemoteData(){
 }
 
 /* ----------------------------------------------------------------------------
-   6. Auth 유틸 (teacher.html 전용 — index.html에서는 사용하지 않음)
+   6. Auth 유틸 — Google 로그인 (index.html 학생용 / teacher.html 교사용 공통)
+   ----------------------------------------------------------------------------
+   메인 화면(학생/교사)의 선택은 index.html·teacher.html 중 어느 페이지로 이동할지를
+   정할 뿐, 역할을 부여하지 않습니다. 실제 역할·승인 여부는 아래 Firestore 컬렉션으로
+   판별합니다(§7 참고).
    ---------------------------------------------------------------------------- */
-export function teacherLogin(email, password){
-  return signInWithEmailAndPassword(auth, email, password);
+const googleProvider = new GoogleAuthProvider();
+
+/** 학생·교사 공용 Google 로그인. */
+export function signInWithGoogle(){
+  return signInWithPopup(auth, googleProvider);
 }
-export function teacherLogout(){
+export function signOutUser(){
   return signOut(auth);
 }
-export function onTeacherAuthChanged(cb){
+/** Firebase Auth 로그인 상태 변화를 구독합니다(로그인/로그아웃 공용). */
+export function onAuthChanged(cb){
   return onAuthStateChanged(auth, cb);
 }
-export function teacherResetPassword(email){
-  return sendPasswordResetEmail(auth, email);
+
+/* ----------------------------------------------------------------------------
+   7. 역할(roles) / 학생 참여 신청(enrollments) 유틸
+   ----------------------------------------------------------------------------
+   - roles/{uid}       : 교사 역할 등록부. 브라우저에서는 절대 쓸 수 없고(Firestore 규칙상
+                          write 차단), Firebase 프로젝트 관리자가 콘솔(또는 Admin SDK)에서
+                          Authentication → Users 목록의 UID를 문서 ID로 직접 생성합니다.
+                          예) roles/AbCd123... = { role:'teacher', active:true, classes:['1모둠',...] }
+   - enrollments/{uid} : 학생 참여 신청/승인 상태. 학생 본인이 최초 1회 "신청(create)"만 할 수
+                          있고, 이후 상태(status)·모둠(group) 변경은 교사만 할 수 있습니다.
+   ---------------------------------------------------------------------------- */
+const COL_ROLES = 'roles';
+const COL_ENROLL = 'enrollments';
+
+/** 로그인한 사용자의 역할 문서를 실시간 구독합니다. 문서가 없으면 교사가 아닙니다(학생으로 간주). */
+export function subscribeMyRole(uid, cb){
+  return onSnapshot(doc(db, COL_ROLES, uid),
+    (snap)=>cb(snap.exists() ? snap.data() : null),
+    (e)=>{ console.error(e); cb(null); }
+  );
+}
+
+/** 로그인한 학생의 참여 신청/승인 상태를 실시간 구독합니다. 문서가 없으면 아직 신청 전입니다. */
+export function subscribeMyEnrollment(uid, cb){
+  return onSnapshot(doc(db, COL_ENROLL, uid),
+    (snap)=>cb(snap.exists() ? { id: snap.id, ...snap.data() } : null),
+    (e)=>{ console.error(e); cb(null); }
+  );
+}
+
+/** 처음 로그인한 학생이 교사에게 참여 신청을 보냅니다(최초 1회만 성공 — 이후는 교사만 상태 변경 가능). */
+export async function requestEnrollment({ uid, email, displayName, group }){
+  try{
+    await setDoc(doc(db, COL_ENROLL, uid), {
+      email, displayName, group, status: 'pending', createdAt: serverTimestamp()
+    });
+  }catch(e){
+    showToast(friendlyFirestoreError(e));
+    throw e;
+  }
+}
+
+/** 교사 대시보드용: 전체 참여 신청/재적 학생 목록을 실시간 구독합니다. */
+export function subscribeAllEnrollments(cb){
+  const q = query(collection(db, COL_ENROLL));
+  return onSnapshot(q, snap => cb(sortByCreatedAtDesc(snapToArray(snap))), (e)=>showToast(friendlyFirestoreError(e)));
+}
+
+/** 교사 대시보드용: 학생 승인/반려/재신청 허용, 담당 모둠 재배정(로그인한 사용자가 교사일 때만 규칙상 허용됨). */
+export async function setEnrollmentStatus(uid, status, extra){
+  try{
+    await updateDoc(doc(db, COL_ENROLL, uid), { status, ...(extra || {}) });
+  }catch(e){
+    showToast(friendlyFirestoreError(e));
+    throw e;
+  }
 }

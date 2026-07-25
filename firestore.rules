@@ -2,47 +2,91 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 이미지 첨부 필드(imageUrl)는 선택 항목이며, 있는 경우에만 https URL·500자 이하로 검증합니다.
-    // (Firebase Storage 업로드 후 반환되는 다운로드 URL만 여기 들어갑니다 — §6 storage.rules 참고)
-    function validImageUrl(data){
-      return !('imageUrl' in data) || data.imageUrl == null
-             || (data.imageUrl is string && data.imageUrl.size() < 500 && data.imageUrl.matches('^https://.*$'));
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // 학생 공개 게시판 — 실명 없음. 읽기/쓰기 모두 로그인 없이 가능(필드 검증만)
+    // roles/{uid} 문서가 있고 role=='teacher' && active==true 인 경우에만 교사로 인정합니다.
+    // 이 문서는 Firebase 콘솔(또는 Admin SDK)에서 관리자가 직접 만들어야 하며, 브라우저에서는
+    // 절대 쓸 수 없습니다(아래 roles 매치 규칙 참고).
+    function isTeacher() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'teacher'
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.active == true;
+    }
+
+    // enrollments/{uid} 문서가 있고 status=='approved' 인 경우에만 승인된 학생으로 인정합니다.
+    function isApprovedStudent() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/enrollments/$(request.auth.uid))
+        && get(/databases/$(database)/documents/enrollments/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function isApprovedOrTeacher() {
+      return isApprovedStudent() || isTeacher();
+    }
+
+    // ------------------------------------------------------------------
+    // 역할 등록부 — 관리자가 콘솔/Admin SDK로만 생성·수정합니다.
+    // 로그인한 사용자는 자기 자신의 역할 문서만 읽을 수 있습니다(교사 여부 확인용).
+    // ------------------------------------------------------------------
+    match /roles/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // 학생 참여 신청 / 승인 상태
+    // - 학생 본인은 자기 uid로 딱 1번 "신청(create, status는 반드시 pending)"만 가능합니다.
+    // - 이후 승인/반려/모둠 재배정은 교사만 할 수 있습니다(update, delete).
+    // - 학생·일반 교사는 브라우저에서 자신의 상태·모둠을 스스로 바꿀 수 없습니다.
+    // ------------------------------------------------------------------
+    match /enrollments/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if isSignedIn() && request.auth.uid == uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.email is string
+                    && request.resource.data.displayName is string
+                    && request.resource.data.displayName.size() > 0
+                    && request.resource.data.keys().hasAll(['email','displayName','group','status','createdAt']);
+      allow update, delete: if isTeacher();
+    }
+
+    // ------------------------------------------------------------------
+    // 학생 공개 게시판 — 실명 없음. 승인된 학생/교사만 열람·작성 가능(사이트 전체 로그인 요구).
+    // ------------------------------------------------------------------
     match /submissions_board/{id} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasAll(['group','type','content','createdAt'])
+      allow read: if isApprovedOrTeacher();
+      allow create: if isApprovedStudent()
+                    && request.resource.data.keys().hasAll(['group','type','content','createdAt'])
                     && request.resource.data.content is string
                     && request.resource.data.content.size() > 0
-                    && request.resource.data.content.size() < 3000
-                    && validImageUrl(request.resource.data);
-      allow update, delete: if request.auth != null
-                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+                    && request.resource.data.content.size() < 3000;
+      allow update, delete: if isTeacher();
     }
 
-    // 교사 전용, 실명 포함 — 쓰기(제출)는 로그인 없이 가능, 읽기는 교사 계정만
+    // 교사 전용, 실명 포함 — 쓰기(제출)는 승인된 학생만, 읽기는 교사만.
     match /submissions_private/{id} {
-      allow create: if request.resource.data.keys().hasAll(['group','author','type','content','createdAt'])
+      allow create: if isApprovedStudent()
+                    && request.resource.data.keys().hasAll(['group','author','type','content','createdAt'])
                     && request.resource.data.author is string
                     && request.resource.data.author.size() > 0
-                    && request.resource.data.content.size() < 3000
-                    && validImageUrl(request.resource.data);
-      allow read: if request.auth != null
-                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
-      allow update, delete: if request.auth != null
-                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+                    && request.resource.data.content.size() < 3000;
+      allow read: if isTeacher();
+      allow update, delete: if isTeacher();
     }
 
-    // 상호 피드백 — 작성자가 모둠명뿐이라 공개 유지
+    // 상호 피드백 — 작성자가 모둠명뿐이라 실명 이슈는 없지만, 사이트 전체 로그인 방침에 따라
+    // 승인된 학생/교사만 열람·작성할 수 있습니다.
     match /feedback/{id} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasAll(['submissionId','group','content','createdAt'])
+      allow read: if isApprovedOrTeacher();
+      allow create: if isApprovedStudent()
+                    && request.resource.data.keys().hasAll(['submissionId','group','content','createdAt'])
                     && request.resource.data.content is string
                     && request.resource.data.content.size() > 0
                     && request.resource.data.content.size() < 1000;
-      allow update, delete: if request.auth != null
-                  && request.auth.token.email == 'hyeokjunkwon63@gmail.com';
+      allow update, delete: if isTeacher();
     }
 
     // 그 외 모든 경로는 기본 차단
