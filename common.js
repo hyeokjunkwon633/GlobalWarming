@@ -446,18 +446,27 @@ function friendlyFirestoreError(e){
   return '요청 처리 중 오류가 발생했습니다: ' + (e?.message || e);
 }
 
+// Firestore 문서 최대 1MB 한도 안에서 여유를 두기 위한 첨부 이미지(Base64) 상한.
+// index.html의 IMAGE_TARGET_BYTES(700KB)와 짝을 이루는 서버 측(규칙) 방어선입니다.
+const IMAGE_MAX_BASE64_BYTES = 900 * 1024;
+
 /**
  * 제출 1건을 board(실명 없음) + private(실명 포함) 두 컬렉션에 동시 기록합니다.
- * @param {{group:string, author:string, type:string, content:string, scenarioSnapshot:object|null}} data
+ * @param {{group:string, author:string, type:string, content:string, scenarioSnapshot:object|null, image?:string|null}} data
  * @returns {Promise<string>} 생성된 문서 id
  */
 export async function addSubmission(data){
+  if(data.image && data.image.length > IMAGE_MAX_BASE64_BYTES){
+    showToast('첨부 이미지 용량이 너무 큽니다. 다른 이미지로 다시 시도해주세요.');
+    throw new Error('image too large');
+  }
   const id = genId('sub');
   const base = {
     group: data.group,
     type: data.type,
     content: data.content,
     scenarioSnapshot: data.scenarioSnapshot || null,
+    image: data.image || null,
     createdAt: serverTimestamp()
   };
   try{

@@ -578,7 +578,7 @@ function renderSubTable(){
         <td><b>${escapeHtml(s.group)}</b></td>
         <td>${escapeHtml(s.author)}</td>
         <td><span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span></td>
-        <td class="content-preview">${escapeHtml(s.content)}</td>
+        <td class="content-preview">${s.image ? '🖼 ' : ''}${escapeHtml(s.content)}</td>
         <td>💬 ${count}</td>
         <td>${fmtDate(s.createdAt)}</td>
         <td><button type="button" class="btn btn-ghost btn-sm" data-del-sub="${s.id}" aria-label="제출물 삭제">삭제</button></td>
@@ -639,6 +639,7 @@ function openDetailModal(id){
         2100년 기온 +${snap.results?.tempAt2100}°C · CO₂ ${snap.results?.co2At2100}ppm · 에너지 불균형 ${snap.results?.imbalance>=0?'+':''}${snap.results?.imbalance} W/m² · 해수면 +${snap.results?.seaLevel}m
       </div>
     </div>` : ''}
+    ${sub.image ? `<img src="${sub.image}" alt="첨부 이미지" style="max-width:100%;border-radius:8px;margin:12px 0;border:1px solid var(--gray-200);">` : ''}
     <hr class="sep">
     <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">상호 피드백 (${feedbacks.length})</h3>
     <div id="modalFeedbackList">${feedbacks.length ? feedbacks.map(f=>feedbackModHtml(f, true)).join('') : '<p style="color:var(--gray-500);font-size:13.5px;">아직 피드백이 없습니다.</p>'}</div>

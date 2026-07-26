@@ -890,6 +890,18 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
             <label for="fContent">내용</label>
             <textarea id="fContent" required placeholder="내용을 입력하세요..."></textarea>
           </div>
+          <div class="form-row">
+            <label for="fImage">이미지 첨부 (선택 · 시뮬레이터 그래프 캡처 등)</label>
+            <label class="obs-upload-slot" style="cursor:pointer;">
+              <span>🖼 이미지 파일 선택 (JPG·PNG, 자동으로 용량이 줄어듭니다)</span>
+              <input type="file" id="fImage" accept="image/*">
+              <span class="obs-upload-name" id="fImageStatus">파일을 선택하세요</span>
+            </label>
+            <div id="fImagePreviewWrap" hidden style="margin-top:10px;">
+              <img id="fImagePreview" style="max-width:220px;border-radius:8px;border:1px solid var(--gray-200);display:block;">
+              <button type="button" class="btn btn-ghost btn-sm" id="fImageRemove" style="margin-top:6px;">✕ 이미지 제거</button>
+            </div>
+          </div>
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">제출하기</button>
         </form>
       </div>
@@ -901,6 +913,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
             <li>· 제출과 피드백은 실시간으로 저장되어, 다른 기기의 학생 화면에도 바로 보입니다.</li>
             <li>· 이름은 선생님만 확인할 수 있으며, 갤러리·게시판에는 모둠명만 공개됩니다.</li>
             <li>· 작성 중인 내용은 이 기기에 자동으로 임시저장되며, 새로고침해도 복구됩니다.</li>
+            <li>· 이미지를 첨부하면 자동으로 크기를 줄여 저장합니다(최대 1장, 용량 제한 있음).</li>
           </ul>
         </div>
       </div>
@@ -2135,6 +2148,91 @@ function loadDraft(enrollment){
   updateTypeHint();
 }
 
+/* -------------------- 이미지 첨부: 리사이즈·압축 후 Base64로 저장 --------------------
+   Firebase Storage(별도 요금제 필요) 없이, Firestore 문서(최대 1MB) 안에 이미지를
+   Base64 문자열로 직접 저장합니다. 그래프처럼 텍스트가 있는 이미지는 PNG가 더
+   선명하므로 PNG를 먼저 시도하고, 목표 용량을 넘으면 해상도를 낮추고 JPEG로
+   전환하며 재시도합니다. -------------------------------------------------------- */
+const IMAGE_TARGET_BYTES = 700 * 1024;   // Firestore 1MB 한도 내 여유를 두기 위한 목표 용량
+const IMAGE_MAX_INPUT_BYTES = 15 * 1024 * 1024; // 원본 업로드 파일 자체의 상한(과도한 처리 방지)
+
+function dataUrlByteLength(dataUrl){
+  const idx = dataUrl.indexOf(',');
+  const b64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+  const padding = b64.endsWith('==') ? 2 : (b64.endsWith('=') ? 1 : 0);
+  return Math.floor(b64.length * 3 / 4) - padding;
+}
+function loadImageFromFile(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+function canvasFromImage(img, maxDim){
+  let { width, height } = img;
+  if(width > maxDim || height > maxDim){
+    const scale = maxDim / Math.max(width, height);
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+  }
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const cx = c.getContext('2d');
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, width, height); // JPEG는 투명 배경을 지원하지 않으므로 흰 배경을 깔아둠
+  cx.drawImage(img, 0, 0, width, height);
+  return c;
+}
+async function compressImageFile(file){
+  if(!file.type.startsWith('image/')) throw new Error('이미지 파일만 첨부할 수 있어요.');
+  if(file.size > IMAGE_MAX_INPUT_BYTES) throw new Error('파일이 너무 큽니다 (최대 15MB). 더 작은 이미지를 선택해주세요.');
+
+  const img = await loadImageFromFile(file);
+  for(const maxDim of [1400, 1000, 800, 600]){
+    const canvas = canvasFromImage(img, maxDim);
+    const pngUrl = canvas.toDataURL('image/png');
+    if(dataUrlByteLength(pngUrl) <= IMAGE_TARGET_BYTES) return pngUrl;
+    for(const q of [0.85, 0.7, 0.55, 0.4]){
+      const jpgUrl = canvas.toDataURL('image/jpeg', q);
+      if(dataUrlByteLength(jpgUrl) <= IMAGE_TARGET_BYTES) return jpgUrl;
+    }
+  }
+  throw new Error('이미지를 충분히 압축하지 못했어요. 더 단순하거나 작은 이미지를 시도해주세요.');
+}
+
+let selectedImageDataUrl = null;
+const fImage = document.getElementById('fImage');
+const fImageStatus = document.getElementById('fImageStatus');
+const fImagePreviewWrap = document.getElementById('fImagePreviewWrap');
+const fImagePreview = document.getElementById('fImagePreview');
+const fImageRemove = document.getElementById('fImageRemove');
+
+function resetImageAttachment(){
+  selectedImageDataUrl = null;
+  fImage.value = '';
+  fImageStatus.textContent = '파일을 선택하세요';
+  fImagePreviewWrap.hidden = true;
+}
+fImage.addEventListener('change', async () => {
+  const file = fImage.files && fImage.files[0];
+  if(!file) return;
+  fImageStatus.textContent = '이미지 처리 중...';
+  try{
+    const dataUrl = await compressImageFile(file);
+    selectedImageDataUrl = dataUrl;
+    const kb = Math.round(dataUrlByteLength(dataUrl) / 1024);
+    fImageStatus.textContent = `${file.name} (저장 용량 약 ${kb}KB)`;
+    fImagePreview.src = dataUrl;
+    fImagePreviewWrap.hidden = false;
+  }catch(err){
+    showToast(err.message || '이미지를 처리하지 못했습니다.');
+    resetImageAttachment();
+  }
+});
+fImageRemove.addEventListener('click', resetImageAttachment);
+
 document.getElementById('submitForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
   if(!fAuthor.value.trim() || !fContent.value.trim()){
@@ -2148,10 +2246,12 @@ document.getElementById('submitForm').addEventListener('submit', async (e)=>{
       group: fGroup.value,
       author: fAuthor.value.trim(),
       type: fType.value,
-      content: fContent.value.trim()
+      content: fContent.value.trim(),
+      image: selectedImageDataUrl || null
     });
     showToast('제출이 완료되었습니다!');
     fContent.value = ''; fAuthor.value = '';
+    resetImageAttachment();
     lsSet(LS_KEYS.draft, null);
   }catch(err){
     // addSubmission 내부에서 이미 오류 토스트를 표시합니다.
@@ -2174,6 +2274,13 @@ function scenarioSnapshotHtml(snap){
   const name = snap.name ? escapeHtml(snap.name) + ' — ' : '';
   return `<div class="g-scenario">📎 ${name}2100년 +${snap.results.tempAt2100}°C / ${snap.results.co2At2100}ppm</div>`;
 }
+function attachedImageBadge(sub){
+  return sub.image ? `<span class="badge badge-gray" style="margin-top:8px;">🖼 이미지 첨부</span>` : '';
+}
+function attachedImageHtml(sub){
+  if(!sub.image) return '';
+  return `<img src="${sub.image}" alt="첨부 이미지" style="max-width:100%;border-radius:8px;margin:6px 0 14px;border:1px solid var(--gray-200);">`;
+}
 
 function renderGallery(){
   const list = state.galleryType ? state.boardCache.filter(s=>s.type===state.galleryType) : state.boardCache;
@@ -2193,6 +2300,7 @@ function renderGallery(){
       </div>
       <div class="g-preview">${escapeHtml(s.content)}</div>
       ${scenarioSnapshotHtml(s.scenarioSnapshot)}
+      ${attachedImageBadge(s)}
       <div class="g-time">${fmtDate(s.createdAt)}</div>
     </div>
   `).join('');
@@ -2226,6 +2334,7 @@ function renderSubmitBoard(){
         <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
       </div>
       <div class="g-preview">${escapeHtml(s.content)}</div>
+      ${attachedImageBadge(s)}
       <div class="g-time">💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
     </div>`;
   }).join('');
@@ -2247,6 +2356,7 @@ function openSubmissionModal(id){
     <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
     <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
     ${scenarioSnapshotHtml(sub.scenarioSnapshot)}
+    ${attachedImageHtml(sub)}
     <hr class="sep">
     <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">상호 피드백</h3>
     <div id="modalFeedbackList">${feedbacks.length? feedbacks.map(fbHtml).join('') : '<p style="color:var(--gray-500);font-size:13.5px;">아직 피드백이 없습니다.</p>'}</div>

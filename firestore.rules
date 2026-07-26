@@ -27,6 +27,16 @@ service cloud.firestore {
       return isApprovedStudent() || isTeacher();
     }
 
+    // 제출물에 첨부하는 이미지(Base64 문자열, Firebase Storage 없이 Firestore 문서에 직접
+    // 저장)의 서버 측 방어선입니다. 필드가 없거나 null이면 통과, 값이 있으면 문자열이면서
+    // 900,000바이트(약 900KB) 미만이어야 합니다. index.html에서는 700KB를 목표로 압축하지만,
+    // 클라이언트 검증은 우회될 수 있으므로 규칙에서도 반드시 한 번 더 확인합니다.
+    function hasValidImage() {
+      return !('image' in request.resource.data)
+        || request.resource.data.image == null
+        || (request.resource.data.image is string && request.resource.data.image.size() < 900000);
+    }
+
     // ------------------------------------------------------------------
     // 역할 등록부 — 관리자가 콘솔/Admin SDK로만 생성·수정합니다.
     // 로그인한 사용자는 자기 자신의 역할 문서만 읽을 수 있습니다(교사 여부 확인용).
@@ -62,7 +72,8 @@ service cloud.firestore {
                     && request.resource.data.keys().hasAll(['group','type','content','createdAt'])
                     && request.resource.data.content is string
                     && request.resource.data.content.size() > 0
-                    && request.resource.data.content.size() < 3000;
+                    && request.resource.data.content.size() < 3000
+                    && hasValidImage();
       allow update, delete: if isTeacher();
     }
 
@@ -72,7 +83,8 @@ service cloud.firestore {
                     && request.resource.data.keys().hasAll(['group','author','type','content','createdAt'])
                     && request.resource.data.author is string
                     && request.resource.data.author.size() > 0
-                    && request.resource.data.content.size() < 3000;
+                    && request.resource.data.content.size() < 3000
+                    && hasValidImage();
       allow read: if isTeacher();
       allow update, delete: if isTeacher();
     }
