@@ -803,6 +803,9 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
             <div class="chart-tooltip" id="chartTooltip"></div>
           </div>
           <div class="chart-legend" id="chartLegend"></div>
+          <div style="margin-top:12px;text-align:right;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadChart">🖼 그래프+설정값 이미지로 저장</button>
+          </div>
         </div>
 
         <div class="metric-cards" id="metricCards"></div>
@@ -1868,6 +1871,164 @@ function renderScenarioList(){
     });
   });
 }
+
+/* ============================================================================
+   9-b. 비교 그래프 + 슬라이더 설정값을 한 장의 이미지로 다운로드
+   ============================================================================ */
+function downloadChartWithValues(){
+  if(!state.series){ showToast('그래프를 불러온 뒤 다시 시도해주세요.'); return; }
+
+  const scenarios = lsGet(LS_KEYS.scenarios, []);
+  const compared = state.compareIds
+    .map((id, i) => ({ scn: scenarios.find(s => s.id === id), color: COMPARE_COLORS[i] }))
+    .filter(c => c.scn);
+
+  const def = CHART_DEFS[state.chartTab];
+  const columns = [
+    { name:'현재 설정', color: def.color, inputs: normalizedInputs(), results: summarizeSeries(state.series) }
+  ].concat(compared.map(c => ({ name: c.scn.name, color: c.color, inputs: c.scn.inputs, results: c.scn.results })));
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const chartRect = simCanvas.getBoundingClientRect();
+  const chartW = Math.max(Math.round(chartRect.width) || 800, 640);
+  const chartH = 280;
+  const pad = 28;
+  const labelColW = 190;
+  const valColW = 150;
+  const rowH = 26;
+
+  const sliderRows = ALL_SLIDERS.length;
+  const resultRows = 4;
+  const tableW = labelColW + valColW * columns.length;
+  const contentW = Math.max(chartW, tableW);
+
+  const titleH = 46;
+  const legendH = 22;
+  const gapS = 18;
+  const tableHeadingH = 30;
+  const tableHeaderRowH = rowH;
+  const tableH = tableHeaderRowH + sliderRows * rowH + 10 + resultRows * rowH;
+  const footerH = 26;
+
+  const totalW = contentW + pad * 2;
+  const totalH = pad + titleH + legendH + chartH + gapS + tableHeadingH + tableH + gapS + footerH + pad;
+
+  const out = document.createElement('canvas');
+  out.width = Math.round(totalW * dpr);
+  out.height = Math.round(totalH * dpr);
+  const g = out.getContext('2d');
+  g.scale(dpr, dpr);
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, totalW, totalH);
+
+  let y = pad;
+  g.fillStyle = '#191919';
+  g.font = '700 19px Pretendard, sans-serif';
+  g.fillText(`🌍 기후 시뮬레이터 — ${def.label}`, pad, y + 20);
+  g.fillStyle = '#787774';
+  g.font = '400 12px Pretendard, sans-serif';
+  g.fillText(`저장 시각: ${new Date().toLocaleString('ko-KR')} · 지구온난화 탐구실`, pad, y + 40);
+  y += titleH;
+
+  // 색상 범례
+  g.font = '600 12.5px Pretendard, sans-serif';
+  let lx = pad;
+  columns.forEach(col => {
+    g.fillStyle = col.color;
+    g.fillRect(lx, y + 2, 10, 10);
+    g.fillStyle = '#191919';
+    g.fillText(col.name, lx + 16, y + 11);
+    lx += 16 + g.measureText(col.name).width + 22;
+  });
+  y += legendH;
+
+  // 차트 이미지 (현재 화면에 그려진 캔버스를 그대로 캡처)
+  g.drawImage(simCanvas, pad, y, chartW, chartH);
+  g.strokeStyle = '#E9E9E7';
+  g.strokeRect(pad + 0.5, y + 0.5, chartW - 1, chartH - 1);
+  y += chartH + gapS;
+
+  // 표 제목
+  g.fillStyle = '#191919';
+  g.font = '700 15px Pretendard, sans-serif';
+  g.fillText('⚙️ 각 그래프의 슬라이더 설정값', pad, y + 16);
+  y += tableHeadingH;
+
+  // 표 헤더 행
+  g.font = '700 12.5px Pretendard, sans-serif';
+  g.fillStyle = '#787774';
+  g.fillText('변수', pad, y + 16);
+  columns.forEach((col, ci) => {
+    const x = pad + labelColW + ci * valColW;
+    g.fillStyle = col.color;
+    g.fillRect(x, y + 4, 8, 8);
+    g.fillStyle = '#191919';
+    const label = col.name.length > 11 ? col.name.slice(0, 10) + '…' : col.name;
+    g.fillText(label, x + 12, y + 13);
+  });
+  y += tableHeaderRowH;
+  g.strokeStyle = '#E9E9E7';
+  g.beginPath(); g.moveTo(pad, y - 4); g.lineTo(pad + tableW, y - 4); g.stroke();
+
+  // 슬라이더 값 행
+  ALL_SLIDERS.forEach(s => {
+    g.fillStyle = '#191919';
+    g.font = '600 13px Pretendard, sans-serif';
+    g.fillText(s.label, pad, y + 16);
+    columns.forEach((col, ci) => {
+      const x = pad + labelColW + ci * valColW;
+      const raw = col.inputs ? col.inputs[s.key] : null;
+      const val = (raw == null) ? '–' : (s.fromValue(raw) + s.unit);
+      g.font = '400 13px Pretendard, sans-serif';
+      g.fillStyle = '#191919';
+      g.fillText(String(val), x, y + 16);
+    });
+    y += rowH;
+  });
+
+  y += 10;
+  g.strokeStyle = '#E9E9E7';
+  g.beginPath(); g.moveTo(pad, y - 4); g.lineTo(pad + tableW, y - 4); g.stroke();
+
+  // 2100년 결과 요약 행
+  const resultDefs = [
+    { label:'2100년 기온 상승', get:r=>`+${r.tempAt2100}°C` },
+    { label:'2100년 CO₂ 농도', get:r=>`${r.co2At2100}ppm` },
+    { label:'현재 에너지 불균형', get:r=>`${r.imbalance>=0?'+':''}${r.imbalance}W/m²` },
+    { label:'예상 해수면 상승', get:r=>`+${r.seaLevel}m` }
+  ];
+  resultDefs.forEach(rd => {
+    g.fillStyle = '#191919';
+    g.font = '700 13px Pretendard, sans-serif';
+    g.fillText(rd.label, pad, y + 16);
+    columns.forEach((col, ci) => {
+      const x = pad + labelColW + ci * valColW;
+      g.font = '700 13px Pretendard, sans-serif';
+      g.fillStyle = '#1D4ED8';
+      g.fillText(rd.get(col.results), x, y + 16);
+    });
+    y += rowH;
+  });
+
+  y += gapS;
+  g.fillStyle = '#9CA3AF';
+  g.font = '400 11px Pretendard, sans-serif';
+  g.fillText('⚠️ 이 모델은 실제 기후 시스템을 단순화한 교육용 모델입니다. 결과는 참고용입니다.', pad, y);
+
+  out.toBlob(blob => {
+    if(!blob){ showToast('이미지 생성에 실패했습니다. 다시 시도해주세요.'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `기후시뮬레이터_${state.chartTab}_${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('그래프와 설정값을 이미지로 저장했습니다.');
+  }, 'image/png');
+}
+document.getElementById('btnDownloadChart').addEventListener('click', downloadChartWithValues);
 
 /* ============================================================================
    10. 학습 자료실
