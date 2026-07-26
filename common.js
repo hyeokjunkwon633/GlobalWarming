@@ -581,23 +581,85 @@ export function exportAllDataJson(privateSubmissions, feedback){
   downloadBlob(JSON.stringify(data, null, 2), `기후탐구_전체데이터_${Date.now()}.json`, 'application/json');
 }
 
-/** 전체 내보내기(CSV) — 제출물만 간단한 표 형태로 저장합니다(채점용). */
-export function exportSubmissionsCsv(privateSubmissions){
-  const header = ['id','group','author','type','content','tempAt2100','co2At2100','createdAt'];
-  const esc = (v)=>{
-    const s = (v ?? '').toString().replace(/"/g,'""');
-    return `"${s}"`;
-  };
-  const rows = privateSubmissions.map(s=>{
-    const snap = s.scenarioSnapshot;
-    return [
-      s.id, s.group, s.author, s.type, s.content,
-      snap?.results?.tempAt2100 ?? '', snap?.results?.co2At2100 ?? '',
-      s.createdAt?.toDate ? s.createdAt.toDate().toISOString() : ''
-    ].map(esc).join(',');
+function csvEscape(v){
+  const s = (v ?? '').toString().replace(/"/g,'""');
+  return `"${s}"`;
+}
+function toCsv(header, rows){
+  return '﻿' + [header.join(','), ...rows.map(r=>r.map(csvEscape).join(','))].join('\n'); // BOM 포함(엑셀 한글 깨짐 방지)
+}
+
+/** 모둠 이름 → 소속(승인된) 학생 이름 배열 매핑을 만듭니다. */
+function buildGroupMembersMap(enrollments){
+  const map = {};
+  (enrollments || []).forEach(e=>{
+    if(e.status !== 'approved') return;
+    const g = e.group || '(모둠 미배정)';
+    if(!map[g]) map[g] = [];
+    if(e.displayName) map[g].push(e.displayName);
   });
-  const csv = '﻿' + [header.join(','), ...rows].join('\n'); // BOM 포함(엑셀 한글 깨짐 방지)
-  downloadBlob(csv, `기후탐구_제출물_${Date.now()}.csv`, 'text/csv');
+  return map;
+}
+
+/** "data:image/png;base64,...." 형태의 데이터 URL을 확장자·순수 base64로 분리합니다. */
+function parseImageDataUrl(dataUrl){
+  if(!dataUrl || typeof dataUrl !== 'string') return null;
+  const m = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
+  if(!m) return null;
+  return { ext: m[1] === 'jpeg' ? 'jpg' : m[1], base64: m[2] };
+}
+
+/** 파일명에 쓸 수 없는 문자를 안전한 문자로 치환합니다. */
+function safeFileNamePart(str){
+  return (str ?? '').toString().replace(/[\\/:*?"<>|]/g, '_').trim() || '무제';
+}
+
+/**
+ * 정책 제안서 내보내기(ZIP) — 교사 전용.
+ * CSV(작성자 모둠 / 동일 모둠 모둠원 명단 / 작성자(내용 작성한 학생) / 내용 / 첨부파일명)와
+ * 첨부 이미지 원본 파일을("모둠명_작성자명.확장자") 함께 ZIP으로 묶어 내려받습니다.
+ */
+export async function exportPolicyProposalsZip(privateSubmissions, enrollments){
+  const { default: JSZip } = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
+  const zip = new JSZip();
+  const groupMembers = buildGroupMembersMap(enrollments);
+  const list = (privateSubmissions || []).filter(s=>s.type === 'policy');
+
+  const usedNames = new Set();
+  const rows = list.map(s=>{
+    const members = (groupMembers[s.group] || []).join(', ');
+    let attachmentNote = '(없음)';
+    const parsed = parseImageDataUrl(s.image);
+    if(parsed){
+      const base = `${safeFileNamePart(s.group)}_${safeFileNamePart(s.author)}`;
+      let fname = `${base}.${parsed.ext}`;
+      let n = 2;
+      while(usedNames.has(fname)){ fname = `${base}_${n}.${parsed.ext}`; n++; }
+      usedNames.add(fname);
+      zip.file(fname, parsed.base64, { base64: true });
+      attachmentNote = fname;
+    }
+    return [s.group, members, s.author, s.content, attachmentNote];
+  });
+  zip.file('정책제안서_목록.csv', toCsv(['모둠(작성자)', '모둠원', '작성자', '내용', '첨부파일'], rows));
+
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `기후탐구_정책제안서_${Date.now()}.zip`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** 성찰일지 내보내기(CSV) — 이름 + 내용만 포함합니다(교사 전용). */
+export function exportReflectionsCsv(privateSubmissions){
+  const list = (privateSubmissions || []).filter(s=>s.type === 'reflection');
+  const rows = list.map(s=>[
+    s.author, s.content,
+    s.createdAt?.toDate ? s.createdAt.toDate().toISOString() : ''
+  ]);
+  const csv = toCsv(['이름', '내용', '제출 시각'], rows);
+  downloadBlob(csv, `기후탐구_성찰일지_${Date.now()}.csv`, 'text/csv');
 }
 
 /** 전체 초기화 — submissions_board/private + feedback/feedback_private 문서를 일괄 삭제합니다. */
