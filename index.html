@@ -655,7 +655,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
               <input type="range" id="yearScrub" min="2025" max="2100" step="1" value="2100" aria-label="열수지 다이어그램 기준 연도">
             </div>
           </div>
-          <svg id="heatSvg" viewBox="0 0 440 210" width="100%" role="img" aria-label="열수지 다이어그램"></svg>
+          <svg id="heatSvg" viewBox="0 0 440 180" width="100%" role="img" aria-label="열수지 다이어그램"></svg>
           <p class="diagram-caption">화살표 굵기·진하기 = 에너지 흐름의 세기(W/m², 각 화살표별 변화 범위 기준 정규화) · 점선 화살표(대기창)는 온실기체를 거치지 않고 지표에서 우주로 바로 빠져나가는 복사입니다</p>
           <div class="diagram-legend" id="diagramLegend"></div>
           <div class="imbalance-badge" id="imbalanceBadge">불러오는 중…</div>
@@ -1635,16 +1635,16 @@ function arrowMark(x, yFrom, yTo, color, opacity, width, dashed){
 }
 
 function arrowLabel(x, y, name, value, color, anchor){
-  return `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" font-size="9.5" font-weight="800"
-    paint-order="stroke fill" stroke="#fff" stroke-width="3" stroke-linejoin="round" fill="${color}">${name} ${Math.round(value)}</text>`;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" font-size="8.5" font-weight="800"
+    paint-order="stroke fill" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" fill="${color}">${name} ${Math.round(value)}</text>`;
 }
 
 const DIAG = {
-  spaceY: 10,
-  atmTopY: 26,
-  atmMidY: 86,
-  atmBottomY: 146,
-  surfaceY: 168,
+  spaceY: 20,
+  atmTopY: 46,
+  atmMidY: 78,
+  atmBottomY: 100,
+  surfaceY: 130,
   cols: {
     reflectSurface:24, reflectAtm:70, incoming:118, absorbAtm:166, absorbSurface:212,
     surfaceEmission:260, backRadiation:308, atmEmission:356, atmWindow:406
@@ -1673,23 +1673,23 @@ function renderHeatDiagram(){
   const cool = '#0369A1', amber = '#B45309', red = '#B91C1C';
 
   heatSvg.innerHTML = `
-    <text x="220" y="15" text-anchor="middle" font-size="10.5" fill="#787774" font-weight="600">우주 (space)</text>
+    <text x="220" y="10" text-anchor="middle" font-size="9.5" fill="#787774" font-weight="600">우주 (space)</text>
     <rect x="0" y="${d.atmTopY}" width="440" height="${d.atmBottomY - d.atmTopY}" fill="#3B82F6" opacity="${atmOpacity}"></rect>
-    <text x="12" y="${d.atmTopY + 16}" font-size="10.5" fill="#1D4ED8" font-weight="700">대기 (온실기체·구름)</text>
+    <text x="12" y="${d.atmTopY + 13}" font-size="9.5" fill="#1D4ED8" font-weight="700">대기 (온실기체·구름)</text>
     <rect x="0" y="${d.atmBottomY}" width="440" height="${d.surfaceY - d.atmBottomY + 12}" fill="#B45309" opacity=".16"></rect>
-    <text x="220" y="200" text-anchor="middle" font-size="10.5" fill="#787774" font-weight="600">지표 (surface)</text>
+    <text x="220" y="${d.surfaceY + 32}" text-anchor="middle" font-size="9.5" fill="#787774" font-weight="600">지표 (surface)</text>
 
     ${arrowMark(d.cols.reflectSurface, d.surfaceY, d.spaceY, 'var(--cool)', op(v.reflectSurface.shaped), v.reflectSurface.width)}
-    ${arrowLabel(d.cols.reflectSurface, d.spaceY + 12, '지표반사', row.reflectSurface, cool)}
+    ${arrowLabel(d.cols.reflectSurface, d.spaceY + 8, '지표반사', row.reflectSurface, cool)}
 
     ${arrowMark(d.cols.reflectAtm, d.atmTopY, d.spaceY, 'var(--cool)', op(v.reflectAtm.shaped), v.reflectAtm.width)}
-    ${arrowLabel(d.cols.reflectAtm, d.spaceY + 12, '대기반사', row.reflectAtm, cool)}
+    ${arrowLabel(d.cols.reflectAtm, d.spaceY + 18, '대기반사', row.reflectAtm, cool)}
 
     ${arrowMark(d.cols.incoming, d.spaceY, d.surfaceY, 'var(--sun)', 1, v.incoming.width)}
-    ${arrowLabel(d.cols.incoming, d.spaceY + 12, '태양복사', row.incoming, amber)}
+    ${arrowLabel(d.cols.incoming, d.spaceY + 8, '태양복사', row.incoming, amber)}
 
     ${arrowMark(d.cols.absorbAtm, d.atmTopY, d.atmMidY, 'var(--warm-mid)', op(v.absorbAtm.shaped), v.absorbAtm.width)}
-    ${arrowLabel(d.cols.absorbAtm, d.atmTopY - 6, '대기흡수', row.absorbAtm, amber)}
+    ${arrowLabel(d.cols.absorbAtm, d.spaceY + 18, '대기흡수', row.absorbAtm, amber)}
 
     ${arrowMark(d.cols.absorbSurface, d.atmMidY, d.surfaceY, 'var(--warm-mid)', op(v.absorbSurface.shaped), v.absorbSurface.width)}
     ${arrowLabel(d.cols.absorbSurface, d.atmMidY + 14, '지표흡수', row.absorbSurface, amber)}
@@ -1704,7 +1704,7 @@ function renderHeatDiagram(){
     ${arrowLabel(d.cols.atmEmission, d.atmMidY - 6, '대기방출', row.atmEmission, red)}
 
     ${arrowMark(d.cols.atmWindow, d.surfaceY, d.spaceY, 'var(--warm)', op(v.atmWindow.shaped * 0.7), v.atmWindow.width, true)}
-    ${arrowLabel(d.cols.atmWindow, d.spaceY + 12, '대기창', row.atmWindow, red)}
+    ${arrowLabel(d.cols.atmWindow, d.spaceY + 8, '대기창', row.atmWindow, red)}
   `;
 
   const legend = [
