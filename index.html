@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>데이터로 확인하는 우리의 미래 | 지구온난화와 인간의 선택</title>
-<meta name="description" content="고등학교 통합과학 탐구 수업용 기후 시뮬레이터 및 활동 홈페이지 (학생용)">
+<meta name="description" content="고등학교 통합과학 탐구 수업용 기후 시뮬레이터 및 활동 홈페이지">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -92,10 +92,6 @@ button,input,textarea,select{font-size:16px;}
   .nav-links{display:none;}
   .nav-toggle{display:flex;}
 }
-.nav-user-mini{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-500);margin-left:8px;white-space:nowrap;}
-.nav-user-mini button{border:1px solid var(--gray-200);background:#fff;border-radius:6px;padding:4px 10px;font-size:12.5px;color:var(--gray-500);min-height:auto;}
-.nav-user-mini button:hover{color:var(--blue-700);border-color:var(--blue-500);}
-@media (max-width:640px){ .nav-user-mini span{display:none;} }
 
 /* ============================================================
    2. 공용 레이아웃 유틸
@@ -366,50 +362,8 @@ input[type=range]::-moz-range-thumb{
 .link-list a{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--gray-200);font-weight:600;}
 
 /* ============================================================
-   5. 갤러리
+   5. 토스트
    ============================================================ */
-.gallery-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
-.gallery-card{cursor:pointer;}
-.gallery-card .g-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.gallery-card .g-preview{color:var(--gray-500);font-size:14px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.gallery-card .g-scenario{font-size:12.5px;background:var(--blue-50);border-radius:6px;padding:8px;color:var(--blue-700);}
-.gallery-card .g-time{font-size:12px;color:var(--gray-500);margin-top:8px;}
-.empty-state{text-align:center;padding:60px 20px;color:var(--gray-500);}
-
-/* ============================================================
-   6. 제출/게시판
-   ============================================================ */
-.form-row{margin-bottom:16px;}
-.form-row label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;}
-.form-row select,.form-row input[type=text],.form-row textarea{
-  width:100%;border:1px solid var(--gray-200);border-radius:8px;padding:10px 12px;min-height:44px;
-  font-family:inherit;background:#fff;color:var(--gray-900);
-}
-.form-row textarea{min-height:140px;resize:vertical;line-height:1.6;}
-.form-hint{font-size:13px;color:var(--blue-700);background:var(--blue-50);padding:8px 10px;border-radius:6px;margin-top:6px;}
-.sticky-note{background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:12px 14px;font-size:13.5px;margin-bottom:20px;}
-.feedback-item{border-top:1px solid var(--gray-200);padding:12px 0;}
-.feedback-item .f-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700;}
-.tag-choice{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
-.tag-choice button{border:1px solid var(--gray-200);background:#fff;border-radius:99px;padding:0 14px;min-height:44px;font-size:13px;font-weight:600;}
-.tag-choice button.active{background:var(--blue-700);border-color:var(--blue-700);color:#fff;}
-
-/* ============================================================
-   7. 모달 / 토스트
-   ============================================================ */
-.modal-overlay{
-  display:none;position:fixed;inset:0;background:rgba(25,25,25,.55);z-index:2000;
-  align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;
-}
-.modal-overlay.open{display:flex;}
-.modal-box{
-  background:#fff;border-radius:12px;max-width:640px;width:100%;padding:28px;position:relative;
-  animation:modalin .18s ease;
-}
-@keyframes modalin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-.modal-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--gray-200);background:#fff;}
-.modal-close:hover{background:var(--blue-50);}
-
 .toast-root{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:8px;align-items:center;}
 .toast{background:var(--gray-900);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:toastin .2s ease;}
 @keyframes toastin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
@@ -417,22 +371,6 @@ input[type=range]::-moz-range-thumb{
 .shortcut-card svg{width:28px;height:28px;color:var(--blue-700);margin-bottom:10px;}
 
 footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-align:center;color:var(--gray-500);font-size:13px;}
-
-/* ============================================================
-   8. 로그인 / 참여 신청 게이트 (Google 로그인 + 교사 승인)
-   ============================================================ */
-.gate-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;}
-.gate-wrap[hidden]{display:none;}
-.gate-box{width:100%;max-width:420px;border:1px solid var(--gray-200);border-radius:12px;background:#fff;padding:32px;text-align:center;}
-.gate-box h1{font-size:21px;font-weight:800;margin-bottom:8px;}
-.gate-box p.desc{color:var(--gray-500);font-size:14px;margin-bottom:22px;line-height:1.6;}
-.gate-box .form-row{text-align:left;}
-.gate-icon{font-size:40px;margin-bottom:14px;}
-.btn-google{width:100%;background:#fff;color:var(--gray-900);border:1px solid var(--gray-200);gap:10px;}
-.btn-google:hover{background:var(--blue-50);}
-.btn-google svg{width:18px;height:18px;}
-.gate-note{margin-top:18px;padding-top:16px;border-top:1px solid var(--gray-200);font-size:12.5px;color:var(--gray-500);}
-.gate-error{color:var(--warm);font-size:13px;margin-top:10px;min-height:18px;}
 
 @media (max-width:480px){
   .metric-cards{grid-template-columns:1fr 1fr;}
@@ -442,67 +380,6 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
 </head>
 <body>
 
-<!-- ============================================================
-     인증 게이트 — 로그인 전/승인 대기/반려 상태에는 이것만 보임
-     (메인 화면의 "학생/교사" 선택은 index.html·teacher.html 중 어느 페이지로
-      이동할지 정할 뿐, 역할을 부여하지 않습니다. 실제 역할·승인 여부는 항상
-      Firestore roles/enrollments 컬렉션으로 판별합니다.)
-     ============================================================ -->
-<div class="gate-wrap" id="gateLoginView">
-  <div class="gate-box">
-    <div class="gate-icon">🌍</div>
-    <h1>학생용 탐구 사이트</h1>
-    <p class="desc">Google 계정으로 로그인해야 탐구 안내·시뮬레이터·자료실·제출 기능을 이용할 수 있습니다. 처음 로그인하면 선생님께 참여 신청을 보내게 됩니다.</p>
-    <button type="button" class="btn btn-google" id="btnGoogleLogin">
-      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.9 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.9 5.5 29.7 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.9 5.5 29.7 3 24 3 16 3 9.1 7.6 6.3 14.7z"/><path fill="#4CAF50" d="M24 45c5.6 0 10.7-2.1 14.5-5.6l-6.7-5.7C29.7 35.6 27 36.5 24 36.5c-5.2 0-9.6-3.1-11.3-7.6l-6.6 5.1C9 40.4 16 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.4-2.4 4.4-4.5 5.8l6.7 5.7C41.5 36 45 30.6 45 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
-      Google 계정으로 로그인
-    </button>
-    <div class="gate-error" id="gateLoginError" role="alert"></div>
-    <div class="gate-note">지도교사: 권혁준 (hyeokjunkwon63@gmail.com)</div>
-  </div>
-</div>
-
-<div class="gate-wrap" id="gateApplyView" hidden>
-  <div class="gate-box">
-    <div class="gate-icon">✋</div>
-    <h1>참여 신청</h1>
-    <p class="desc">이름과 모둠을 확인하고 선생님께 참여 신청을 보내세요. 승인 후 수업 자료를 이용할 수 있습니다.</p>
-    <form id="applyForm">
-      <div class="form-row">
-        <label for="applyName">이름</label>
-        <input type="text" id="applyName" placeholder="실명을 입력하세요" required>
-      </div>
-      <div class="form-row">
-        <label for="applyGroup">모둠</label>
-        <select id="applyGroup"></select>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;" id="applySubmitBtn">참여 신청 보내기</button>
-    </form>
-    <div class="gate-note">
-      다른 계정으로 로그인하고 싶다면 <button type="button" class="btn btn-ghost btn-sm" style="padding:0 6px;min-height:auto;" data-signout>로그아웃</button>
-    </div>
-  </div>
-</div>
-
-<div class="gate-wrap" id="gatePendingView" hidden>
-  <div class="gate-box">
-    <div class="gate-icon">⏳</div>
-    <h1>승인 대기중</h1>
-    <p class="desc">참여 신청을 보냈습니다. 선생님이 승인하면 자동으로 수업 자료 화면으로 전환됩니다.<br>신청 모둠: <b id="pendingGroupLabel"></b></p>
-    <button type="button" class="btn btn-ghost" style="width:100%;" data-signout>로그아웃</button>
-  </div>
-</div>
-
-<div class="gate-wrap" id="gateRejectedView" hidden>
-  <div class="gate-box">
-    <div class="gate-icon">🚫</div>
-    <h1>참여 신청이 반려되었습니다</h1>
-    <p class="desc">선생님께 문의해주세요. 선생님이 다시 대기 상태로 바꿔주면 재신청 화면이 표시됩니다.</p>
-    <button type="button" class="btn btn-ghost" style="width:100%;" data-signout>로그아웃</button>
-  </div>
-</div>
-
-<div id="appRoot" hidden>
 <!-- ============================================================
      내비게이션
      ============================================================ -->
@@ -514,13 +391,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
       <li><a href="#guide" data-page="guide">탐구 안내</a></li>
       <li><a href="#simulator" data-page="simulator">시뮬레이터</a></li>
       <li><a href="#resources" data-page="resources">학습 자료실</a></li>
-      <li><a href="#gallery" data-page="gallery">결과물 갤러리</a></li>
-      <li><a href="#submit" data-page="submit">과제 제출</a></li>
     </ul>
-    <div class="nav-user-mini">
-      <span data-user-name></span>
-      <button type="button" data-signout>로그아웃</button>
-    </div>
     <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navMobilePanel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
@@ -531,8 +402,6 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
   <a href="#guide" data-page="guide">탐구 안내</a>
   <a href="#simulator" data-page="simulator">🌡 시뮬레이터</a>
   <a href="#resources" data-page="resources">학습 자료실</a>
-  <a href="#gallery" data-page="gallery">결과물 갤러리</a>
-  <a href="#submit" data-page="submit">과제 제출</a>
 </div>
 
 <main>
@@ -571,7 +440,7 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
 
   <div class="container section-tight">
     <h2 class="section-title">바로가기</h2>
-    <div class="grid grid-5" id="shortcutGrid"></div>
+    <div class="grid grid-3" id="shortcutGrid"></div>
   </div>
 </section>
 
@@ -705,14 +574,14 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
         <h3 style="margin:10px 0 8px;font-size:17px;">대응 정책·실천 제안서 작성</h3>
         <p style="color:var(--gray-500);margin-bottom:10px;">지구온난화 요인 분석 결과를 바탕으로 모둠별 대응 정책과 실천 제안서를 작성합니다. 시뮬레이션 데이터를 근거로 제시하세요.</p>
         <b>학생 역할</b>
-        <ul style="margin-top:6px;color:var(--gray-500);"><li>· 모둠 토론 참여</li><li>· 데이터 근거 기반 제안서 작성 (§4-6 제출)</li></ul>
+        <ul style="margin-top:6px;color:var(--gray-500);"><li>· 모둠 토론 참여</li><li>· 데이터 근거 기반 제안서 작성 (패들릿/구글 클래스룸에 제출)</li></ul>
       </div>
     </div>
     <div class="tab-panel" data-panel="wrap">
       <div class="card">
         <span class="badge">5분</span>
         <h3 style="margin:10px 0 8px;font-size:17px;">제출 현황 공유 및 성찰</h3>
-        <p style="color:var(--gray-500);margin-bottom:10px;">게시판에서 다른 모둠의 제안서를 확인하고 상호 피드백을 남긴 뒤, 세계시민 태도 성찰일지를 작성합니다.</p>
+        <p style="color:var(--gray-500);margin-bottom:10px;">패들릿/구글 클래스룸에서 다른 모둠의 제안서를 확인하고 상호 피드백을 남긴 뒤, 세계시민 태도 성찰일지를 작성합니다.</p>
       </div>
     </div>
 
@@ -838,94 +707,6 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
   </div>
 </section>
 
-<!-- ============================================================
-     4-5. 갤러리 (교사 전용 "전체 내보내기" 버튼 제거됨 — teacher.html로 이관)
-     ============================================================ -->
-<section class="page" id="page-gallery">
-  <div class="container section">
-    <div class="gallery-toolbar">
-      <div>
-        <span class="eyebrow">학생 탐구 결과물</span>
-        <h1 class="section-title" style="font-size:28px;">결과물 갤러리</h1>
-      </div>
-    </div>
-    <div class="tabs" id="galleryTabs" role="tablist" style="margin-bottom:14px;">
-      <button class="tab-btn active" role="tab" data-gallery-type="">전체</button>
-      <button class="tab-btn" role="tab" data-gallery-type="policy">정책 제안서</button>
-      <button class="tab-btn" role="tab" data-gallery-type="reflection">성찰일지</button>
-    </div>
-    <div class="grid grid-3" id="galleryGrid"></div>
-  </div>
-</section>
-
-<!-- ============================================================
-     4-6. 과제 제출 / 게시판 (교사용 관리 카드 제거됨 — teacher.html로 이관)
-     ============================================================ -->
-<section class="page" id="page-submit">
-  <div class="container section">
-    <span class="eyebrow">과제 제출 · 게시판</span>
-    <h1 class="section-title" style="font-size:28px;">제출하기</h1>
-    <div class="sticky-note">💬 타인의 의견을 존중하는 표현을 사용하세요 (디지털 정보윤리)</div>
-
-    <div class="grid grid-2" style="align-items:start;">
-      <div class="card">
-        <form id="submitForm">
-          <div class="form-row">
-            <label for="fGroup">모둠</label>
-            <select id="fGroup"></select>
-          </div>
-          <div class="form-row">
-            <label for="fAuthor">이름 (Google 로그인으로 확인됨)</label>
-            <input type="text" id="fAuthor" placeholder="이름을 입력하세요" required>
-          </div>
-          <div class="form-row">
-            <label for="fType">유형</label>
-            <select id="fType">
-              <option value="policy">정책 제안서</option>
-              <option value="reflection">성찰일지</option>
-            </select>
-            <div class="form-hint" id="typeHint"></div>
-          </div>
-          <div class="form-row">
-            <label for="fContent">내용</label>
-            <textarea id="fContent" required placeholder="내용을 입력하세요..."></textarea>
-          </div>
-          <div class="form-row">
-            <label for="fImage">이미지 첨부 (선택 · 시뮬레이터 그래프 캡처 등)</label>
-            <label class="obs-upload-slot" style="cursor:pointer;">
-              <span>🖼 이미지 파일 선택 (JPG·PNG, 자동으로 용량이 줄어듭니다)</span>
-              <input type="file" id="fImage" accept="image/*">
-              <span class="obs-upload-name" id="fImageStatus">파일을 선택하세요</span>
-            </label>
-            <div id="fImagePreviewWrap" hidden style="margin-top:10px;">
-              <img id="fImagePreview" style="max-width:220px;border-radius:8px;border:1px solid var(--gray-200);display:block;">
-              <button type="button" class="btn btn-ghost btn-sm" id="fImageRemove" style="margin-top:6px;">✕ 이미지 제거</button>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">제출하기</button>
-        </form>
-      </div>
-
-      <div>
-        <div class="card">
-          <b>📌 안내</b>
-          <ul style="margin-top:10px;color:var(--gray-500);font-size:14px;">
-            <li>· 제출과 피드백은 실시간으로 저장되어, 다른 기기의 학생 화면에도 바로 보입니다.</li>
-            <li>· 이름은 선생님만 확인할 수 있으며, 갤러리·게시판에는 모둠명만 공개됩니다.</li>
-            <li>· 작성 중인 내용은 이 기기에 자동으로 임시저장되며, 새로고침해도 복구됩니다.</li>
-            <li>· 이미지를 첨부하면 자동으로 크기를 줄여 저장합니다(최대 1장, 용량 제한 있음).</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <hr class="sep">
-
-    <h2 class="section-title" style="font-size:22px;">상호 피드백 게시판</h2>
-    <p class="section-desc">제출물 카드를 클릭하면 상세 내용과 피드백을 볼 수 있어요.</p>
-    <div class="grid grid-3" id="submitBoardGrid"></div>
-  </div>
-</section>
 </main>
 
 <footer class="site-footer">
@@ -934,30 +715,374 @@ footer.site-footer{border-top:1px solid var(--gray-200);padding:32px 0;text-alig
   </div>
 </footer>
 
-<!-- 모달 -->
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal-box" id="modalBox" role="dialog" aria-modal="true">
-    <button class="modal-close" id="modalClose" aria-label="닫기">✕</button>
-    <div id="modalContent"></div>
-  </div>
-</div>
-</div><!-- /#appRoot -->
-
-<!-- 토스트 (게이트 화면에서도 보여야 하므로 #appRoot 밖에 둡니다) -->
 <div class="toast-root" id="toastRoot"></div>
 
-<script type="module">
+<script>
 'use strict';
-import {
-  SITE_DATA, CLIMATE, runClimateSimulation, summarizeSeries, clamp,
-  SLIDERS, SLIDERS_ADVANCED, ALL_SLIDERS, PRESETS, COMPARE_COLORS,
-  LS_KEYS, lsGet, lsSet, genId, escapeHtml, showToast, downloadBlob,
-  addSubmission, addFeedback, subscribeBoard, subscribeFeedback,
-  CO2_BACKUP, TEMP_BACKUP, buildCo2BackupCsv, buildTempBackupCsv,
-  parseCo2Csv, parseTempCsv, matchByYear, pearsonR,
-  auth, signInWithGoogle, signOutUser, onAuthChanged,
-  subscribeMyEnrollment, requestEnrollment
-} from './common.js';
+
+/* ============================================================================
+   0. 사이트 데이터 — 교사가 수정할 값은 이 객체 안에서만 관리합니다.
+   ============================================================================ */
+const SITE_DATA = {
+  notices: [
+    { date: '2026-07-25', title: '2차시 탐구 활동을 시작합니다. 시뮬레이터를 먼저 살펴보세요!' },
+    { date: '2026-07-22', title: '모둠 편성표가 업데이트되었습니다 (1~5모둠, 총 25명).' },
+    { date: '2026-07-18', title: '정책 제안서·성찰일지는 이번 차시 정리 단계까지 제출해주세요.' },
+    { date: '2026-07-10', title: '2/4차시 「데이터 시뮬레이션 기반 인간의 활동과 지구온난화」 안내' }
+  ],
+  videos: {
+    disasterVideoId: 'dQw4w9WgXcQ', // TODO: 전 지구적 기상 재난 영상 ID로 교체
+    disasterVideoTitle: '전 지구적 기상 재난 영상 (플레이스홀더)'
+  },
+  terms: [
+    { term: '열수지 (Heat Budget)', def: '지구가 태양으로부터 받는 에너지와 우주로 내보내는 에너지의 균형 관계. 두 값이 같으면 기온이 일정하게 유지됩니다.' },
+    { term: '복사평형 (Radiative Equilibrium)', def: '흡수하는 태양복사 에너지와 방출하는 지구복사 에너지가 같아 온도가 더 이상 변하지 않는 상태.' },
+    { term: '온실효과 (Greenhouse Effect)', def: '대기 중 온실기체가 지표에서 방출된 적외선의 일부를 흡수했다가 다시 지표로 재복사하여 지표 온도를 높이는 현상.' },
+    { term: '알베도 (Albedo)', def: '지표나 대기가 받은 태양복사 에너지 중 반사시키는 비율. 눈·구름은 알베도가 높고, 숲·바다는 낮습니다.' },
+    { term: '복사강제력 (Radiative Forcing)', def: '온실기체 등의 변화로 인해 지구 에너지 균형이 얼마나 더해지거나 줄어드는지를 나타내는 값(W/m²).' },
+    { term: '기후민감도 (Climate Sensitivity)', def: '대기 중 CO₂ 농도가 2배가 되었을 때 지구 평균 기온이 얼마나 상승하는지를 나타내는 지표.' },
+    { term: '티핑포인트 (Tipping Point)', def: '작은 변화가 누적되다가 특정 임계점을 넘으면 되돌릴 수 없는 큰 변화로 이어지는 지점.' }
+  ],
+  links: [
+    { title: '기상청 기후정보포털', url: 'https://climate.go.kr' },
+    { title: 'IPCC (Intergovernmental Panel on Climate Change)', url: 'https://www.ipcc.ch' },
+    { title: 'NASA Climate Change', url: 'https://climate.nasa.gov' },
+    { title: 'NOAA GML — 실측 CO₂ 농도 데이터', url: 'https://gml.noaa.gov/ccgg/trends/data.html' },
+    { title: 'NASA GISS GISTEMP — 실측 전지구 기온 데이터', url: 'https://data.giss.nasa.gov/gistemp/' }
+  ]
+};
+
+/* ============================================================================
+   0-b. 기후 계산 엔진 (0차원 에너지 수지 모델) — 순수 함수
+   ============================================================================ */
+const CLIMATE = {
+  S0: 1361,
+  SIGMA: 5.67e-8,
+  C0: 280,
+  M0: 722,
+  N0: 270,
+  LAMBDA: 0.62,
+  PPM_PER_GTC: 1 / 2.13,
+  START_YEAR: 2025,
+  END_YEAR: 2100,
+  C_START: 425,
+  M_START: 1930,
+  N_START: 332,
+  DT_START: 1.3,
+  BASE_EMISSION: 13.0,
+  BASE_ABSORPTION: 0.42,
+  BASE_CH4_EMISSION: 58,
+  CH4_DECAY: 0.03,
+  BASE_N2O_EMISSION: 3.0,
+  N2O_DECAY: 0.009,
+  ALPHA_CLOUD: 0.25,
+  SEA_LEVEL_PER_C: 0.3
+};
+
+function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+function round1(n){ return Math.round(n * 10) / 10; }
+function round2(n){ return Math.round(n * 100) / 100; }
+
+function runClimateSimulation(inputs){
+  const k = CLIMATE;
+  let C = k.C_START, M = k.M_START, N = k.N_START, dT = k.DT_START;
+  const fertilizer = inputs.fertilizer ?? 1;
+  const halogen = inputs.halogen ?? 1;
+  const ozone = inputs.ozone ?? 1;
+  const alphaSurfaceBase = 0.05;
+  const alphaSurface0 = alphaSurfaceBase - 0.01 * inputs.forest;
+  const alpha = alphaSurface0 + k.ALPHA_CLOUD;
+  const series = [];
+  for(let year = k.START_YEAR; year <= k.END_YEAR; year++){
+    const emission = k.BASE_EMISSION * inputs.fossil * (1 - inputs.renewable * 0.8);
+    const absorption = k.BASE_ABSORPTION * (1 + inputs.forest * 0.5);
+    const F_CO2 = 5.35 * Math.log(C / k.C0);
+    const F_CH4 = 0.036 * (Math.sqrt(M) - Math.sqrt(k.M0));
+    const F_N2O = 0.117 * (Math.sqrt(N) - Math.sqrt(k.N0));
+    const F_halogen = 0.41 * halogen;
+    const F_O3 = 0.47 * ozone;
+    const F_aero = -0.9 * inputs.aerosol;
+    const F_total = F_CO2 + F_CH4 + F_N2O + F_halogen + F_O3 + F_aero;
+    const dT_eq = k.LAMBDA * F_total;
+
+    const incoming = k.S0 / 4;
+    const reflected = incoming * alpha;
+    const absorbed = incoming * (1 - alpha);
+    const OLR = absorbed - F_total + dT / k.LAMBDA;
+    const imbalance = absorbed - OLR;
+
+    const greenhouseStrength = clamp((F_total + 3) / 12, 0.08, 0.92);
+    const backRadiation = absorbed * greenhouseStrength;
+    const surfaceEmission = absorbed + backRadiation * 0.9;
+
+    const reflectSurface = incoming * alphaSurface0;
+    const reflectAtm = incoming * k.ALPHA_CLOUD;
+    const atmAbsFrac = clamp((20 / 70) * (1 + 0.2 * (inputs.aerosol - 1)), 0.15, 0.45);
+    const absorbAtm = absorbed * atmAbsFrac;
+    const absorbSurface = absorbed - absorbAtm;
+    const windowFrac = clamp((12 / 70) * (1.6 - greenhouseStrength), 0.05, 0.30);
+    const atmWindow = OLR * windowFrac;
+    const atmEmission = OLR - atmWindow;
+
+    series.push({
+      year, co2: C, ch4: M, n2o: N, tempAnomaly: dT, forcing: F_total,
+      incoming, reflected, absorbed, olr: OLR, imbalance,
+      backRadiation, surfaceEmission, alpha,
+      reflectSurface, reflectAtm, absorbSurface, absorbAtm, atmEmission, atmWindow
+    });
+
+    C = C + emission * (1 - absorption) * k.PPM_PER_GTC;
+    M = M + (k.BASE_CH4_EMISSION * inputs.livestock - k.CH4_DECAY * M);
+    N = N + (k.BASE_N2O_EMISSION * fertilizer - k.N2O_DECAY * N);
+    dT = dT + (dT_eq - dT) / 20;
+  }
+  return series;
+}
+
+function summarizeSeries(series){
+  const last = series[series.length - 1];
+  return {
+    tempAt2100: round1(last.tempAnomaly),
+    co2At2100: Math.round(last.co2),
+    imbalance: round2(last.imbalance),
+    seaLevel: round2(last.tempAnomaly * CLIMATE.SEA_LEVEL_PER_C)
+  };
+}
+
+const SLIDERS = [
+  { key:'fossil', label:'화석연료 사용량 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'화석연료를 태우면 CO₂가 배출되어 대기 중 온실기체 농도가 높아지고, 온실효과가 강화됩니다.' },
+  { key:'forest', label:'산림 면적 변화', min:-50, max:50, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'숲은 CO₂를 흡수합니다. 숲이 줄면 흡수량이 줄어 CO₂가 더 빨리 쌓이고, 지표의 알베도(반사율)도 달라집니다.' },
+  { key:'livestock', label:'축산 규모 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'가축의 소화 과정 등에서 강력한 온실기체인 메탄(CH₄)이 배출됩니다.' },
+  { key:'renewable', label:'재생에너지 전환율', min:0, max:100, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'화석연료 대신 재생에너지를 쓰면 같은 활동을 해도 CO₂ 배출이 줄어듭니다.' },
+  { key:'aerosol', label:'대기 중 미세먼지(에어로졸)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'에어로졸은 햇빛을 반사·산란시켜 지구를 식히는 음(-)의 복사강제력으로 작용합니다.' }
+];
+const SLIDERS_ADVANCED = [
+  { key:'fertilizer', label:'비료·농업활동 (현재 대비)', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'질소비료 사용과 농경지 토양에서 아산화질소(N₂O)가 배출됩니다. IPCC AR6 기준 2019년 ERF 0.21 W/m².' },
+  { key:'halogen', label:'냉매·산업가스 사용', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'에어컨·냉장고 냉매, 산업용 용제 등에서 쓰이는 할로겐화합물(HFC·CFC 등)은 CH₄ 다음으로 큰 비-CO₂ 온실기체입니다. IPCC AR6 기준 2019년 ERF 0.41 W/m².' },
+  { key:'ozone', label:'자동차·산업 오존전구물질 배출', min:0, max:200, step:1, unit:'%', toValue:v=>v/100, fromValue:v=>Math.round(v*100), help:'자동차·공장 배기가스 속 질소산화물(NOx) 등이 대류권에서 오존을 만듭니다. 수명이 짧아(수 주) 농도가 누적되지 않고 그 해 배출량에 즉시 반응합니다. IPCC AR6 기준 2019년 ERF 0.47 W/m².' }
+];
+const ALL_SLIDERS = SLIDERS.concat(SLIDERS_ADVANCED);
+
+const PRESETS = [
+  { id:'trend', label:'현재 추세 유지', values:{ fossil:100, forest:0, livestock:100, renewable:20, aerosol:100, fertilizer:100, halogen:100, ozone:100 } },
+  { id:'mitigate', label:'적극적 감축', values:{ fossil:30, forest:30, livestock:50, renewable:80, aerosol:60, fertilizer:50, halogen:50, ozone:50 } },
+  { id:'reckless', label:'무분별한 개발', values:{ fossil:180, forest:-40, livestock:180, renewable:5, aerosol:150, fertilizer:180, halogen:180, ozone:180 } },
+  { id:'custom', label:'직접 조작', values:null }
+];
+const COMPARE_COLORS = ['#1D4ED8', '#DC2626', '#0EA5E9'];
+
+/* ============================================================================
+   0-c. 실측 관측 데이터 (도입 단계 "실측 데이터로 상관관계 확인하기" 활동용)
+   ----------------------------------------------------------------------------
+   학생은 원칙적으로 NOAA/NASA 원본 사이트에서 직접 CSV를 내려받아 업로드합니다.
+   아래 배열은 인터넷 연결이 안 되거나 다운로드에 실패했을 때 쓰는 "백업 데이터"이며,
+   실제 관측치를 그대로 옮겨 담았습니다(가공하지 않은 실측값).
+   - CO2: NOAA GML Mauna Loa 관측소 연평균 (ppm) — 1959~1974는 Scripps 해양연구소(SIO) 측정치 포함
+     출처: gml.noaa.gov/ccgg/trends/data.html (co2_annmean_mlo.csv)
+   - 기온: NASA GISS GISTEMP v4, 전지구 연평균 기온 편차 (°C, 1951~1980년 평균 기준)
+     출처: data.giss.nasa.gov/gistemp (GLB.Ts+dSST.csv)
+   ============================================================================ */
+const OBS_DATA_SOURCES = {
+  co2: { name: 'NOAA GML Mauna Loa 연평균 CO₂ 농도', page: 'https://gml.noaa.gov/ccgg/trends/data.html', file: 'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.csv' },
+  temp: { name: 'NASA GISS GISTEMP v4 전지구 연평균 기온 편차', page: 'https://data.giss.nasa.gov/gistemp/', file: 'https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv' }
+};
+
+// [year, CO2 연평균(ppm)]
+const CO2_BACKUP = [
+  [1959,315.98],[1960,316.91],[1961,317.64],[1962,318.45],[1963,318.99],[1964,319.62],[1965,320.04],
+  [1966,321.37],[1967,322.18],[1968,323.05],[1969,324.62],[1970,325.68],[1971,326.32],[1972,327.46],
+  [1973,329.68],[1974,330.19],[1975,331.13],[1976,332.03],[1977,333.84],[1978,335.41],[1979,336.84],
+  [1980,338.76],[1981,340.12],[1982,341.48],[1983,343.15],[1984,344.87],[1985,346.35],[1986,347.61],
+  [1987,349.31],[1988,351.69],[1989,353.20],[1990,354.45],[1991,355.70],[1992,356.54],[1993,357.21],
+  [1994,358.96],[1995,360.97],[1996,362.74],[1997,363.88],[1998,366.84],[1999,368.54],[2000,369.71],
+  [2001,371.32],[2002,373.45],[2003,375.98],[2004,377.70],[2005,379.98],[2006,382.09],[2007,384.02],
+  [2008,385.83],[2009,387.64],[2010,390.10],[2011,391.85],[2012,394.06],[2013,396.74],[2014,398.81],
+  [2015,401.01],[2016,404.41],[2017,406.76],[2018,408.72],[2019,411.65],[2020,414.21],[2021,416.41],
+  [2022,418.53],[2023,421.08]
+];
+// [year, 전지구 평균기온 편차(°C, 1951~1980 기준)]
+const TEMP_BACKUP = [
+  [1959,0.32],[1960,0.25],[1961,0.35],[1962,0.31],[1963,0.33],[1964,0.06],[1965,0.16],
+  [1966,0.22],[1967,0.25],[1968,0.20],[1969,0.34],[1970,0.28],[1971,0.16],[1972,0.27],
+  [1973,0.42],[1974,0.20],[1975,0.26],[1976,0.15],[1977,0.47],[1978,0.37],[1979,0.45],
+  [1980,0.56],[1981,0.61],[1982,0.39],[1983,0.58],[1984,0.41],[1985,0.41],[1986,0.46],
+  [1987,0.60],[1988,0.64],[1989,0.54],[1990,0.72],[1991,0.70],[1992,0.48],[1993,0.53],
+  [1994,0.59],[1995,0.74],[1996,0.63],[1997,0.78],[1998,0.94],[1999,0.68],[2000,0.69],
+  [2001,0.85],[2002,0.90],[2003,0.90],[2004,0.83],[2005,0.97],[2006,0.93],[2007,0.95],
+  [2008,0.82],[2009,0.95],[2010,1.04],[2011,0.90],[2012,0.94],[2013,0.98],[2014,1.03],
+  [2015,1.18],[2016,1.29],[2017,1.20],[2018,1.12],[2019,1.25],[2020,1.28],[2021,1.13],
+  [2022,1.17],[2023,1.47]
+];
+
+function buildCo2BackupCsv(){
+  const lines = ['year,co2_ppm'];
+  CO2_BACKUP.forEach(([y,v])=>lines.push(`${y},${v}`));
+  return lines.join('\n') + '\n';
+}
+function buildTempBackupCsv(){
+  const lines = ['year,temp_anomaly_c'];
+  TEMP_BACKUP.forEach(([y,v])=>lines.push(`${y},${v}`));
+  return lines.join('\n') + '\n';
+}
+
+/* ---- CSV 파싱: 학생이 올린 실제 NOAA/NASA 파일 형식을 최대한 유연하게 인식 ---- */
+function splitCells(line){
+  return (line.includes(',') ? line.split(',') : line.trim().split(/\s+/)).map(s=>s.trim());
+}
+function toNumOrNull(tok){
+  if(tok == null) return null;
+  const t = String(tok).trim();
+  if(t === '' || /^\*+$/.test(t)) return null; // GISTEMP는 결측치를 "***"로 표기
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+/** NOAA co2_annmean_mlo(.csv/.txt) → Map<year, ppm> */
+function parseCo2Csv(text){
+  const out = new Map();
+  String(text || '').split(/\r?\n/).forEach(raw=>{
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) return;
+    const cols = splitCells(line);
+    if(cols.length < 2) return;
+    const yr = parseInt(cols[0], 10);
+    if(!Number.isInteger(yr) || yr < 1900 || yr > 2100) return; // "year,mean,unc" 헤더 행 등은 건너뜀
+    const val = toNumOrNull(cols[1]);
+    if(val != null) out.set(yr, val);
+  });
+  return out;
+}
+/** NASA GLB.Ts+dSST(.csv/.txt, J-D 연평균 열) 또는 OWID 스타일(Entity,Year,Average) → Map<year, °C> */
+function parseTempCsv(text){
+  const lines = String(text || '').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+
+  // 1) OWID 스타일: Entity,Code,Year,Average,... (World 행만 사용)
+  const owidHeaderIdx = lines.findIndex(l => /entity/i.test(l) && /year/i.test(l) && /average/i.test(l));
+  if(owidHeaderIdx !== -1){
+    const headers = splitCells(lines[owidHeaderIdx]);
+    const iEntity = headers.findIndex(h=>/entity/i.test(h));
+    const iYear = headers.findIndex(h=>/^year$/i.test(h));
+    const iAvg = headers.findIndex(h=>/average/i.test(h));
+    const out = new Map();
+    for(let i=owidHeaderIdx+1; i<lines.length; i++){
+      const cols = splitCells(lines[i]);
+      if(cols.length <= Math.max(iEntity,iYear,iAvg)) continue;
+      if(iEntity>=0 && !/^world$/i.test(cols[iEntity])) continue;
+      const yr = parseInt(cols[iYear], 10);
+      const val = toNumOrNull(cols[iAvg]);
+      if(Number.isInteger(yr) && val != null) out.set(yr, val);
+    }
+    if(out.size) return out;
+  }
+
+  // 2) NASA GISTEMP 표 형식: "Year,Jan,...,Dec,J-D,D-N,DJF,..." 헤더 행에서 J-D(연평균) 열을 찾음
+  const giHeaderIdx = lines.findIndex(l => /^year\s*,/i.test(l) && /j-d/i.test(l));
+  if(giHeaderIdx !== -1){
+    const headers = splitCells(lines[giHeaderIdx]);
+    const iJD = headers.findIndex(h=>h.trim().toUpperCase()==='J-D');
+    if(iJD !== -1){
+      const raw = [];
+      for(let i=giHeaderIdx+1; i<lines.length; i++){
+        const cols = splitCells(lines[i]);
+        const yr = parseInt(cols[0], 10);
+        if(!Number.isInteger(yr) || yr < 1800 || yr > 2100) continue;
+        const val = toNumOrNull(cols[iJD]);
+        if(val != null) raw.push([yr, val]);
+      }
+      // NASA 원본은 0.01°C 단위 정수로 제공됨(예: 141 → 1.41°C). 중앙값으로 단위를 자동 판별.
+      const abs = raw.map(r=>Math.abs(r[1])).sort((a,b)=>a-b);
+      const median = abs.length ? abs[Math.floor(abs.length/2)] : 0;
+      const scale = median > 5 ? 0.01 : 1;
+      const out = new Map();
+      raw.forEach(([yr,val])=>out.set(yr, Math.round(val*scale*1000)/1000));
+      if(out.size) return out;
+    }
+  }
+
+  // 3) 그 외: 단순 "year,value" 두 열 형식
+  const out = new Map();
+  lines.forEach(line=>{
+    if(line.startsWith('#')) return;
+    const cols = splitCells(line);
+    if(cols.length < 2) return;
+    const yr = parseInt(cols[0], 10);
+    const val = toNumOrNull(cols[1]);
+    if(Number.isInteger(yr) && yr>1800 && yr<2100 && val != null) out.set(yr, val);
+  });
+  return out;
+}
+/** 두 Map을 연도 기준으로 매칭 */
+function matchByYear(co2Map, tempMap){
+  const years = [...co2Map.keys()].filter(y=>tempMap.has(y)).sort((a,b)=>a-b);
+  return years.map(y=>({ year:y, co2:co2Map.get(y), temp:tempMap.get(y) }));
+}
+/** 피어슨 상관계수 */
+function pearsonR(pairs){
+  const n = pairs.length;
+  if(n < 2) return null;
+  const mx = pairs.reduce((s,p)=>s+p.co2,0) / n;
+  const my = pairs.reduce((s,p)=>s+p.temp,0) / n;
+  let sxy=0, sxx=0, syy=0;
+  pairs.forEach(p=>{
+    const dx = p.co2 - mx, dy = p.temp - my;
+    sxy += dx*dy; sxx += dx*dx; syy += dy*dy;
+  });
+  if(sxx===0 || syy===0) return null;
+  return sxy / Math.sqrt(sxx*syy);
+}
+
+/* ============================================================================
+   0-d. localStorage 유틸 (기기 전용 UX 편의 기능)
+   ============================================================================ */
+const LS_KEYS = {
+  scenarios: 'climate_scenarios_v1', // "내 시나리오" — 기기별 개인 이력, 로컬 유지
+  progress: 'climate_progress_v1'    // 탐구 안내 탭 진행 상태
+};
+function lsGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){
+    console.error('localStorage 읽기 실패', key, e);
+    return fallback;
+  }
+}
+function lsSet(key, value){
+  try{
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }catch(e){
+    console.error('localStorage 저장 실패', key, e);
+    showToast('저장에 실패했습니다. 저장 공간이 부족하거나 시크릿 모드일 수 있어요.');
+    return false;
+  }
+}
+function genId(prefix){ return prefix + '_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
+
+/* ============================================================================
+   0-e. 공용 UI 유틸 (토스트 / HTML 이스케이프 / 파일 다운로드)
+   ============================================================================ */
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+function showToast(msg){
+  const root = document.getElementById('toastRoot');
+  if(!root){ console.warn('[toast]', msg); return; }
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 300); }, 2200);
+}
+function downloadBlob(content, filename, mime){
+  const blob = new Blob([content], { type: (mime || 'text/plain') + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
 
 /* -- 계산식 정합성 자체 점검 (콘솔) : 기본값 기준 2100년 ΔT 2.5~3.5°C / CO2 600~700ppm -- */
 (function selfCheck(){
@@ -982,12 +1107,7 @@ const state = {
   activePreset: 'trend',
   series: null,
   scrubYear: 2100,
-  compareIds: [], // 그래프에 겹쳐 표시할 저장 시나리오 id (최대 3)
-  galleryType: '',   // 갤러리 탭 필터: ''(전체) | 'policy' | 'reflection'
-  boardCache: [],    // Firestore submissions_board 실시간 캐시 (실명 없음)
-  feedbackCache: [], // Firestore feedback 실시간 캐시
-  openModalId: null, // 현재 열려있는 상세 모달의 제출물 id (실시간 갱신용)
-  myEnrollment: null // 로그인한 학생 본인의 참여 신청 정보(이름·모둠) — 피드백 작성자 고정용
+  compareIds: [] // 그래프에 겹쳐 표시할 저장 시나리오 id (최대 3)
 };
 
 function normalizedInputs(){
@@ -1009,7 +1129,7 @@ function parseHash(){
 }
 function applyRoute(){
   const { page, sub } = parseHash();
-  const validPages = ['home','guide','simulator','resources','gallery','submit'];
+  const validPages = ['home','guide','simulator','resources'];
   state.page = validPages.includes(page) ? page : 'home';
   if(state.page === 'guide' && sub) state.guideTab = sub;
 
@@ -1024,8 +1144,6 @@ function applyRoute(){
 
   closeMobileNav();
   if(state.page === 'guide') renderGuideTab();
-  if(state.page === 'gallery') renderGallery();
-  if(state.page === 'submit') renderSubmitBoard();
   window.scrollTo({top:0, behavior:'auto'});
 }
 window.addEventListener('hashchange', applyRoute);
@@ -1044,30 +1162,7 @@ function closeMobileNav(){
 document.querySelectorAll('.nav-mobile-panel a').forEach(a=>a.addEventListener('click', closeMobileNav));
 
 /* ============================================================================
-   2. 모달 (showToast/escapeHtml/downloadBlob/genId/lsGet/lsSet은 common.js에서 가져옴)
-   ============================================================================ */
-const modalOverlay = document.getElementById('modalOverlay');
-const modalContent = document.getElementById('modalContent');
-function openModal(html){
-  modalContent.innerHTML = html;
-  modalOverlay.classList.add('open');
-  document.getElementById('modalClose').focus();
-}
-function closeModal(){
-  modalOverlay.classList.remove('open');
-  modalContent.innerHTML = '';
-  state.openModalId = null;
-}
-document.getElementById('modalClose').addEventListener('click', closeModal);
-modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
-document.addEventListener('keydown', (e)=>{
-  if(e.key === 'Escape'){
-    if(modalOverlay.classList.contains('open')) closeModal();
-  }
-});
-
-/* ============================================================================
-   3. 메인 페이지 렌더링
+   2. 메인 페이지 렌더링
    ============================================================================ */
 function renderHome(){
   const noticeList = document.getElementById('noticeList');
@@ -1081,9 +1176,7 @@ function renderHome(){
   const shortcuts = [
     { href:'#guide', icon:'📘', title:'탐구 안내', desc:'차시 흐름·평가기준' },
     { href:'#simulator', icon:'🌡', title:'시뮬레이터', desc:'열수지·기온 시뮬레이션' },
-    { href:'#resources', icon:'📚', title:'학습 자료실', desc:'영상·활동지·용어사전' },
-    { href:'#gallery', icon:'🖼', title:'결과물 갤러리', desc:'모둠별 제안서·성찰일지' },
-    { href:'#submit', icon:'📝', title:'과제 제출', desc:'제출 및 상호 피드백' }
+    { href:'#resources', icon:'📚', title:'학습 자료실', desc:'영상·활동지·용어사전' }
   ];
   document.getElementById('shortcutGrid').innerHTML = shortcuts.map(s=>`
     <a href="${s.href}" class="card card-hover shortcut-card" style="display:block;">
@@ -2088,342 +2181,11 @@ function buildReflectionTemplate(){
   return `[성찰일지 양식]\n\n이름:\n\n1. 오늘 탐구를 통해 새롭게 알게 된 점\n\n2. 세계시민으로서 내가 실천할 수 있는 것\n\n3. 더 궁금한 점\n`;
 }
 
-/* ============================================================================
-   11. 제출 폼 / 임시저장 (Firestore board+private 동시 저장, §3-1)
-   ============================================================================ */
-const fGroup = document.getElementById('fGroup');
-const fAuthor = document.getElementById('fAuthor');
-const fType = document.getElementById('fType');
-const fContent = document.getElementById('fContent');
-const typeHint = document.getElementById('typeHint');
-
-function initSubmitForm(enrollment){
-  if(enrollment && enrollment.group){
-    // 참여 신청 시 등록(교사 승인)된 모둠으로 고정합니다(다른 모둠으로 제출하는 것을 방지).
-    fGroup.innerHTML = `<option value="${enrollment.group}">${enrollment.group}</option>`;
-    fGroup.value = enrollment.group;
-    fGroup.disabled = true;
-    fGroup.title = '참여 신청 시 등록된 모둠으로 고정되어 있습니다.';
-  }else{
-    fGroup.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
-    fGroup.disabled = false;
-  }
-  updateTypeHint();
-  loadDraft(enrollment);
-  if(enrollment && enrollment.displayName){
-    // Google 로그인으로 확인된 이름을 그대로 사용합니다(다른 학생 이름 도용 방지).
-    fAuthor.value = enrollment.displayName;
-    fAuthor.readOnly = true;
-    fAuthor.title = 'Google 로그인으로 확인된 이름입니다.';
-  }
-}
-function updateTypeHint(){
-  typeHint.textContent = fType.value === 'policy'
-    ? '시뮬레이션 데이터를 근거로 제시하세요'
-    : '세계시민으로서 나의 실천 방안을 포함하세요';
-}
-fType.addEventListener('change', updateTypeHint);
-
-let draftTimer = null;
-function scheduleDraftSave(){
-  clearTimeout(draftTimer);
-  draftTimer = setTimeout(()=>{
-    lsSet(LS_KEYS.draft, {
-      group: fGroup.value, author: fAuthor.value, type: fType.value,
-      content: fContent.value
-    });
-  }, 400);
-}
-[fGroup, fAuthor, fType, fContent].forEach(el=>el.addEventListener('input', scheduleDraftSave));
-function loadDraft(enrollment){
-  const draft = lsGet(LS_KEYS.draft, null);
-  if(draft){
-    fType.value = draft.type || 'policy';
-    fContent.value = draft.content || '';
-    // 모둠은 등록된 모둠이 있으면 항상 그 값으로 고정하고, 없을 때만 임시저장된 값을 씁니다.
-    fGroup.value = (enrollment && enrollment.group) || draft.group || SITE_DATA.groups[0];
-  }else if(enrollment && enrollment.group){
-    fGroup.value = enrollment.group;
-  }
-  updateTypeHint();
-}
-
-/* -------------------- 이미지 첨부: 리사이즈·압축 후 Base64로 저장 --------------------
-   Firebase Storage(별도 요금제 필요) 없이, Firestore 문서(최대 1MB) 안에 이미지를
-   Base64 문자열로 직접 저장합니다. 그래프처럼 텍스트가 있는 이미지는 PNG가 더
-   선명하므로 PNG를 먼저 시도하고, 목표 용량을 넘으면 해상도를 낮추고 JPEG로
-   전환하며 재시도합니다. -------------------------------------------------------- */
-const IMAGE_TARGET_BYTES = 700 * 1024;   // Firestore 1MB 한도 내 여유를 두기 위한 목표 용량
-const IMAGE_MAX_INPUT_BYTES = 15 * 1024 * 1024; // 원본 업로드 파일 자체의 상한(과도한 처리 방지)
-
-function dataUrlByteLength(dataUrl){
-  const idx = dataUrl.indexOf(',');
-  const b64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
-  const padding = b64.endsWith('==') ? 2 : (b64.endsWith('=') ? 1 : 0);
-  return Math.floor(b64.length * 3 / 4) - padding;
-}
-function loadImageFromFile(file){
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-    img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
-    img.src = url;
-  });
-}
-function canvasFromImage(img, maxDim){
-  let { width, height } = img;
-  if(width > maxDim || height > maxDim){
-    const scale = maxDim / Math.max(width, height);
-    width = Math.max(1, Math.round(width * scale));
-    height = Math.max(1, Math.round(height * scale));
-  }
-  const c = document.createElement('canvas');
-  c.width = width; c.height = height;
-  const cx = c.getContext('2d');
-  cx.fillStyle = '#fff'; cx.fillRect(0, 0, width, height); // JPEG는 투명 배경을 지원하지 않으므로 흰 배경을 깔아둠
-  cx.drawImage(img, 0, 0, width, height);
-  return c;
-}
-async function compressImageFile(file){
-  if(!file.type.startsWith('image/')) throw new Error('이미지 파일만 첨부할 수 있어요.');
-  if(file.size > IMAGE_MAX_INPUT_BYTES) throw new Error('파일이 너무 큽니다 (최대 15MB). 더 작은 이미지를 선택해주세요.');
-
-  const img = await loadImageFromFile(file);
-  for(const maxDim of [1400, 1000, 800, 600]){
-    const canvas = canvasFromImage(img, maxDim);
-    const pngUrl = canvas.toDataURL('image/png');
-    if(dataUrlByteLength(pngUrl) <= IMAGE_TARGET_BYTES) return pngUrl;
-    for(const q of [0.85, 0.7, 0.55, 0.4]){
-      const jpgUrl = canvas.toDataURL('image/jpeg', q);
-      if(dataUrlByteLength(jpgUrl) <= IMAGE_TARGET_BYTES) return jpgUrl;
-    }
-  }
-  throw new Error('이미지를 충분히 압축하지 못했어요. 더 단순하거나 작은 이미지를 시도해주세요.');
-}
-
-let selectedImageDataUrl = null;
-const fImage = document.getElementById('fImage');
-const fImageStatus = document.getElementById('fImageStatus');
-const fImagePreviewWrap = document.getElementById('fImagePreviewWrap');
-const fImagePreview = document.getElementById('fImagePreview');
-const fImageRemove = document.getElementById('fImageRemove');
-
-function resetImageAttachment(){
-  selectedImageDataUrl = null;
-  fImage.value = '';
-  fImageStatus.textContent = '파일을 선택하세요';
-  fImagePreviewWrap.hidden = true;
-}
-fImage.addEventListener('change', async () => {
-  const file = fImage.files && fImage.files[0];
-  if(!file) return;
-  fImageStatus.textContent = '이미지 처리 중...';
-  try{
-    const dataUrl = await compressImageFile(file);
-    selectedImageDataUrl = dataUrl;
-    const kb = Math.round(dataUrlByteLength(dataUrl) / 1024);
-    fImageStatus.textContent = `${file.name} (저장 용량 약 ${kb}KB)`;
-    fImagePreview.src = dataUrl;
-    fImagePreviewWrap.hidden = false;
-  }catch(err){
-    showToast(err.message || '이미지를 처리하지 못했습니다.');
-    resetImageAttachment();
-  }
-});
-fImageRemove.addEventListener('click', resetImageAttachment);
-
-document.getElementById('submitForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  if(!fAuthor.value.trim() || !fContent.value.trim()){
-    showToast('이름과 내용을 입력해주세요.');
-    return;
-  }
-  const submitBtn = e.target.querySelector('button[type=submit]');
-  submitBtn.disabled = true;
-  try{
-    await addSubmission({
-      group: fGroup.value,
-      author: fAuthor.value.trim(),
-      type: fType.value,
-      content: fContent.value.trim(),
-      image: selectedImageDataUrl || null
-    });
-    showToast('제출이 완료되었습니다!');
-    fContent.value = ''; fAuthor.value = '';
-    resetImageAttachment();
-    lsSet(LS_KEYS.draft, null);
-  }catch(err){
-    // addSubmission 내부에서 이미 오류 토스트를 표시합니다.
-  }finally{
-    submitBtn.disabled = false;
-  }
-});
 
 /* ============================================================================
-   12. 갤러리 / 게시판 / 피드백 (Firestore 실시간 구독, 실명 노출 없음)
+   13. 초기화
    ============================================================================ */
-function typeLabel(t){ return t === 'policy' ? '정책 제안서' : '성찰일지'; }
-function fmtDate(ts){
-  if(!ts || typeof ts.toDate !== 'function') return '방금 전';
-  const d = ts.toDate();
-  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-}
-function scenarioSnapshotHtml(snap){
-  if(!snap) return '';
-  const name = snap.name ? escapeHtml(snap.name) + ' — ' : '';
-  return `<div class="g-scenario">📎 ${name}2100년 +${snap.results.tempAt2100}°C / ${snap.results.co2At2100}ppm</div>`;
-}
-function attachedImageBadge(sub){
-  return sub.image ? `<span class="badge badge-gray" style="margin-top:8px;">🖼 이미지 첨부</span>` : '';
-}
-function attachedImageHtml(sub){
-  if(!sub.image) return '';
-  return `<img src="${sub.image}" alt="첨부 이미지" style="max-width:100%;border-radius:8px;margin:6px 0 14px;border:1px solid var(--gray-200);">`;
-}
-
-function renderGallery(){
-  const list = state.galleryType ? state.boardCache.filter(s=>s.type===state.galleryType) : state.boardCache;
-  const grid = document.getElementById('galleryGrid');
-  if(!grid) return;
-  if(list.length === 0){
-    grid.innerHTML = state.boardCache.length === 0
-      ? `<div class="empty-state" style="grid-column:1/-1;">📭 아직 제출된 결과물이 없습니다.<br><a href="#submit">지금 제출하러 가기 →</a></div>`
-      : `<div class="empty-state" style="grid-column:1/-1;">📭 이 유형의 결과물이 아직 없습니다.</div>`;
-    return;
-  }
-  grid.innerHTML = list.map(s=>`
-    <div class="card card-hover gallery-card" data-id="${s.id}">
-      <div class="g-head">
-        <b>${escapeHtml(s.group)}</b>
-        <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
-      </div>
-      <div class="g-preview">${escapeHtml(s.content)}</div>
-      ${scenarioSnapshotHtml(s.scenarioSnapshot)}
-      ${attachedImageBadge(s)}
-      <div class="g-time">${fmtDate(s.createdAt)}</div>
-    </div>
-  `).join('');
-  grid.querySelectorAll('.gallery-card').forEach(card=>{
-    card.addEventListener('click', ()=>openSubmissionModal(card.dataset.id));
-  });
-}
-document.getElementById('galleryTabs').addEventListener('click', (e)=>{
-  const btn = e.target.closest('.tab-btn');
-  if(!btn) return;
-  state.galleryType = btn.dataset.galleryType;
-  document.querySelectorAll('#galleryTabs .tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
-  renderGallery();
-});
-
-function renderSubmitBoard(){
-  const list = state.boardCache;
-  const grid = document.getElementById('submitBoardGrid');
-  if(!grid) return;
-  if(list.length === 0){
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">아직 제출물이 없습니다.</div>`;
-    return;
-  }
-  const feedbacks = state.feedbackCache;
-  grid.innerHTML = list.map(s=>{
-    const count = feedbacks.filter(f=>f.submissionId===s.id).length;
-    return `
-    <div class="card card-hover gallery-card" data-id="${s.id}">
-      <div class="g-head">
-        <b>${escapeHtml(s.group)}</b>
-        <span class="badge ${s.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(s.type)}</span>
-      </div>
-      <div class="g-preview">${escapeHtml(s.content)}</div>
-      ${attachedImageBadge(s)}
-      <div class="g-time">💬 피드백 ${count}개 · ${fmtDate(s.createdAt)}</div>
-    </div>`;
-  }).join('');
-  grid.querySelectorAll('.gallery-card').forEach(card=>{
-    card.addEventListener('click', ()=>openSubmissionModal(card.dataset.id));
-  });
-}
-
-const FEEDBACK_TAGS = ['근거가 명확해요', '실천 가능해요', '더 설명이 필요해요'];
-
-function openSubmissionModal(id){
-  const sub = state.boardCache.find(s=>s.id===id);
-  if(!sub) return;
-  state.openModalId = id;
-  const feedbacks = state.feedbackCache.filter(f=>f.submissionId===id);
-  openModal(`
-    <span class="badge ${sub.type==='policy'?'badge-cool':'badge-mid'}">${typeLabel(sub.type)}</span>
-    <h2 style="margin:10px 0 4px;font-size:20px;">${escapeHtml(sub.group)}</h2>
-    <div style="color:var(--gray-500);font-size:13px;margin-bottom:14px;">${fmtDate(sub.createdAt)}</div>
-    <p style="white-space:pre-wrap;line-height:1.7;margin-bottom:14px;">${escapeHtml(sub.content)}</p>
-    ${scenarioSnapshotHtml(sub.scenarioSnapshot)}
-    ${attachedImageHtml(sub)}
-    <hr class="sep">
-    <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">상호 피드백</h3>
-    <div id="modalFeedbackList">${feedbacks.length? feedbacks.map(fbHtml).join('') : '<p style="color:var(--gray-500);font-size:13.5px;">아직 피드백이 없습니다.</p>'}</div>
-    <hr class="sep">
-    <div class="form-row"><label>작성자 (Google 로그인으로 확인됨)</label>
-      <input type="text" id="fbAuthor" readonly>
-    </div>
-    <div class="form-row"><label>작성 모둠</label>
-      <select id="fbGroup"></select>
-    </div>
-    <div class="tag-choice" id="fbTags">${FEEDBACK_TAGS.map(t=>`<button type="button" data-tag="${t}">${t}</button>`).join('')}</div>
-    <div class="form-row"><textarea id="fbContent" placeholder="따뜻하고 구체적인 피드백을 남겨주세요"></textarea></div>
-    <button class="btn btn-primary" id="fbSubmit" style="width:100%;">피드백 남기기</button>
-  `);
-
-  // 작성자 이름·모둠은 제출 폼과 동일하게 Google 로그인/참여 신청 정보로 고정합니다(도용 방지).
-  const myEnrollment = state.myEnrollment;
-  const fbAuthorEl = document.getElementById('fbAuthor');
-  const fbGroupEl = document.getElementById('fbGroup');
-  fbAuthorEl.value = (myEnrollment && myEnrollment.displayName) || '';
-  fbAuthorEl.title = 'Google 로그인으로 확인된 이름입니다.';
-  if(myEnrollment && myEnrollment.group){
-    fbGroupEl.innerHTML = `<option value="${myEnrollment.group}">${myEnrollment.group}</option>`;
-    fbGroupEl.value = myEnrollment.group;
-    fbGroupEl.disabled = true;
-    fbGroupEl.title = '참여 신청 시 등록된 모둠으로 고정되어 있습니다.';
-  }else{
-    fbGroupEl.innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
-  }
-
-  const selectedTags = new Set();
-  document.getElementById('fbTags').querySelectorAll('button').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      btn.classList.toggle('active');
-      if(selectedTags.has(btn.dataset.tag)) selectedTags.delete(btn.dataset.tag); else selectedTags.add(btn.dataset.tag);
-    });
-  });
-  document.getElementById('fbSubmit').addEventListener('click', async ()=>{
-    const content = document.getElementById('fbContent').value.trim();
-    if(!content){ showToast('피드백 내용을 입력해주세요.'); return; }
-    const btn = document.getElementById('fbSubmit');
-    btn.disabled = true;
-    try{
-      await addFeedback({
-        submissionId: id, group: fbGroupEl.value, author: fbAuthorEl.value,
-        tags: Array.from(selectedTags), content
-      });
-      showToast('피드백이 등록되었습니다.');
-      if(state.openModalId === id) openSubmissionModal(id);
-    }catch(err){
-      // addFeedback 내부에서 이미 오류 토스트를 표시합니다.
-    }finally{
-      btn.disabled = false;
-    }
-  });
-}
-function fbHtml(f){
-  return `<div class="feedback-item">
-    <div class="f-head"><span>${escapeHtml(f.group)}</span>${(f.tags||[]).map(t=>`<span class="badge">${escapeHtml(t)}</span>`).join('')}</div>
-    <p style="font-size:14px;">${escapeHtml(f.content)}</p>
-  </div>`;
-}
-
-/* ============================================================================
-   13. 초기화 (승인된 학생으로 확인된 뒤 인증 게이트가 1회 호출합니다 — §14)
-   ============================================================================ */
-function init(enrollment){
+function init(){
   renderHome();
   buildPresets();
   buildSliders();
@@ -2431,7 +2193,6 @@ function init(enrollment){
   renderEvalAccordion();
   renderResources();
   initCorrelationActivity();
-  initSubmitForm(enrollment);
   renderScenarioList();
   applyRoute();
   renderSimulatorResults();
@@ -2440,113 +2201,9 @@ function init(enrollment){
   if(savedProgress && savedProgress.stage && !parseHash().sub){
     state.guideTab = savedProgress.stage;
   }
-
-  // Firestore 실시간 구독 시작 (승인된 학생/교사만 규칙상 읽기 허용됨 — §7)
-  subscribeBoard((docs)=>{
-    state.boardCache = docs;
-    if(state.page === 'gallery') renderGallery();
-    if(state.page === 'submit') renderSubmitBoard();
-    if(state.openModalId) openSubmissionModal(state.openModalId);
-  });
-  subscribeFeedback((docs)=>{
-    state.feedbackCache = docs;
-    if(state.page === 'submit') renderSubmitBoard();
-    if(state.openModalId) openSubmissionModal(state.openModalId);
-  });
 }
 
-/* ============================================================================
-   14. 인증 게이트 — Google 로그인 + 교사 승인 (사이트 전체 잠금)
-   ----------------------------------------------------------------------------
-   로그인 전에는 appRoot(내비게이션·본문 전체)가 hidden 상태이며, 아래 4가지
-   게이트 화면 중 하나만 보입니다: 로그인 전 / 참여 신청 전 / 승인 대기중 / 반려됨.
-   교사가 승인하면(status:'approved') 실시간으로 자동 전환되어 init()이 1회
-   호출되고 이후로는 appRoot가 계속 보입니다.
-   ============================================================================ */
-const gateViews = {
-  login: document.getElementById('gateLoginView'),
-  apply: document.getElementById('gateApplyView'),
-  pending: document.getElementById('gatePendingView'),
-  rejected: document.getElementById('gateRejectedView')
-};
-const appRoot = document.getElementById('appRoot');
-function showGate(key){
-  Object.entries(gateViews).forEach(([k, el])=>{ if(el) el.hidden = (k !== key); });
-  appRoot.hidden = true;
-}
-function showApp(){
-  Object.values(gateViews).forEach(el=>{ if(el) el.hidden = true; });
-  appRoot.hidden = false;
-}
-
-document.getElementById('btnGoogleLogin').addEventListener('click', async ()=>{
-  const errorEl = document.getElementById('gateLoginError');
-  errorEl.textContent = '';
-  try{
-    await signInWithGoogle();
-    // 로그인 성공 시 onAuthChanged가 화면 전환을 처리합니다.
-  }catch(err){
-    console.error(err);
-    errorEl.textContent = '로그인에 실패했습니다. 다시 시도해주세요.';
-  }
-});
-
-document.querySelectorAll('[data-signout]').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    signOutUser().finally(()=>location.reload());
-  });
-});
-
-document.getElementById('applyGroup').innerHTML = SITE_DATA.groups.map(g=>`<option value="${g}">${g}</option>`).join('');
-document.getElementById('applyForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  const user = auth.currentUser;
-  if(!user) return;
-  const displayName = document.getElementById('applyName').value.trim();
-  const group = document.getElementById('applyGroup').value;
-  if(!displayName){ showToast('이름을 입력해주세요.'); return; }
-  const btn = document.getElementById('applySubmitBtn');
-  btn.disabled = true;
-  try{
-    await requestEnrollment({ uid: user.uid, email: user.email || '', displayName, group });
-    showToast('참여 신청을 보냈습니다. 선생님 승인을 기다려주세요.');
-  }catch(err){
-    // requestEnrollment 내부에서 이미 오류 토스트를 표시합니다.
-  }finally{
-    btn.disabled = false;
-  }
-});
-
-let appInited = false;
-let unsubEnrollment = null;
-onAuthChanged((user)=>{
-  if(unsubEnrollment){ unsubEnrollment(); unsubEnrollment = null; }
-  if(!user){
-    showGate('login');
-    return;
-  }
-  document.getElementById('applyName').value = user.displayName || '';
-  unsubEnrollment = subscribeMyEnrollment(user.uid, (enrollment)=>{
-    state.myEnrollment = enrollment;
-    if(!enrollment){
-      showGate('apply');
-      return;
-    }
-    if(enrollment.status === 'approved'){
-      document.querySelectorAll('[data-user-name]').forEach(el=>{ el.textContent = enrollment.displayName || user.displayName || ''; });
-      if(!appInited){
-        appInited = true;
-        init(enrollment);
-      }
-      showApp();
-    }else if(enrollment.status === 'rejected'){
-      showGate('rejected');
-    }else{
-      document.getElementById('pendingGroupLabel').textContent = enrollment.group || '';
-      showGate('pending');
-    }
-  });
-});
+init();
 </script>
 </body>
 </html>
